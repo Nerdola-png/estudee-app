@@ -22,6 +22,30 @@ function formatarTempo(segundos: number) {
     : `${minutos.toString().padStart(2, '0')}:${segundosRestantes.toString().padStart(2, '0')}`;
 }
 
+function normalizarTexto(valor: unknown) {
+  return String(valor ?? '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim();
+}
+
+// Em provas que não são de concurso, mostra o tipo da prova no lugar do cargo.
+// Para incluir novas regras, basta acrescentar uma linha abaixo.
+const TIPOS_DE_PROVA: { rotulo: string; padrao: RegExp }[] = [
+  { rotulo: 'ENEM', padrao: /\benem\b/ },
+  { rotulo: 'OAB', padrao: /\boab\b|^advogad[oa]$/ },
+  { rotulo: 'Vestibular', padrao: /vestibular|universitari/ },
+];
+
+function rotuloCargoOuProva(banca: unknown, cargo: unknown) {
+  const textoBanca = normalizarTexto(banca);
+  const textoCargo = normalizarTexto(cargo);
+
+  const tipo = TIPOS_DE_PROVA.find(({ padrao }) => padrao.test(textoBanca) || padrao.test(textoCargo));
+  return tipo ? tipo.rotulo : cargo;
+}
+
 export default function EstudarClient({ sessaoId }: { sessaoId: string }) {
   const router = useRouter();
   const { data: sessao, isPending, error } = useSessaoQuiz(sessaoId);
@@ -165,8 +189,8 @@ export default function EstudarClient({ sessaoId }: { sessaoId: string }) {
     );
   }
 
-  // Ex.: "FGV, 2023, Analista Judiciário, Nacional" (só inclui o que existir)
-  const origemQuestao = [questao.banca, questao.ano, questao.cargo, questao.estado_prova]
+  // Ex.: "FGV, 2023, Analista Judiciário, Nacional" ou "FGV, 2023, OAB, SP" (só inclui o que existir)
+  const origemQuestao = [questao.banca, questao.ano, rotuloCargoOuProva(questao.banca, questao.cargo), questao.estado_prova]
     .filter((parte) => parte !== null && parte !== undefined && String(parte).trim() !== '')
     .join(', ');
 
