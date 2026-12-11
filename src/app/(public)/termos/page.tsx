@@ -7,7 +7,7 @@ export default function TermosPage() {
         <Link href="/" className="text-sm font-medium text-accent underline">Voltar ao início</Link>
         <p className="mt-8 text-[11px] font-bold uppercase tracking-[0.18em] text-accent">Termos de uso</p>
         <h1 className="mt-2 font-bebas text-5xl tracking-wide text-text-base">Uso da plataforma</h1>
-        <p className="mt-3 text-sm text-muted">Versão preliminar · 7 de novembro de 2026</p>
+        <p className="mt-3 text-sm text-muted">Versão preliminar · 11 de dezembro de 2026</p>
 
         <aside role="note" className="mt-6 rounded-xl border border-accent/30 bg-accent/10 p-4 text-sm leading-6 text-text-base">
           Este documento é um rascunho funcional. A identificação legal da empresa, os canais de atendimento, os preços e as condições comerciais precisam ser preenchidos e revisados antes de oferecer planos pagos ao público.
@@ -16,15 +16,15 @@ export default function TermosPage() {
         <div className="mt-8 space-y-7 text-sm leading-7 text-muted">
           <section>
             <h2 className="text-lg font-semibold text-text-base">1. O serviço</h2>
-            <p>A Estudee oferece simulados e comentários originais para apoiar a preparação para concursos. A disponibilidade de questões e recursos pode variar durante a fase de validação do produto.</p>
+            <p>A Estudee oferece simulados com questões de provas anteriores de concursos, exames e vestibulares, com correção e, em parte das questões, comentário. A disponibilidade de questões e recursos pode variar durante a fase de testes do produto.</p>
           </section>
           <section>
             <h2 className="text-lg font-semibold text-text-base">2. Conta e uso responsável</h2>
             <p>O usuário deve manter seus dados de acesso em segurança e usar a conta pessoalmente. Não é permitido tentar acessar dados, sessões ou recursos de outros usuários, nem interferir no funcionamento da plataforma.</p>
           </section>
           <section>
-            <h2 className="text-lg font-semibold text-text-base">3. Pontuação e ranking</h2>
-            <p>A pontuação é calculada pelo servidor conforme as regras vigentes do produto. Apenas o primeiro acerto de cada questão por usuário pode contribuir para o ranking. A participação no ranking é opcional e exibe o nickname escolhido pelo usuário.</p>
+            <h2 className="text-lg font-semibold text-text-base">3. Simulados e desempenho</h2>
+            <p>A correção das respostas é feita pelo servidor. Os resultados e as estatísticas de desempenho consideram apenas os simulados finalizados. Um simulado aberto sem atividade por mais de 48 horas é concluído automaticamente com as respostas já dadas. Nesta fase de testes a plataforma não exibe pontuação nem ranking.</p>
           </section>
           <section>
             <h2 className="text-lg font-semibold text-text-base">4. Planos e pagamentos</h2>
@@ -32,7 +32,7 @@ export default function TermosPage() {
           </section>
           <section>
             <h2 className="text-lg font-semibold text-text-base">5. Conteúdo</h2>
-            <p>Os comentários são produzidos pela equipe da Estudee. O usuário não deve copiar ou redistribuir conteúdo protegido sem autorização. Questões de concursos são utilizadas conforme a disponibilidade e os direitos aplicáveis às respectivas provas.</p>
+            <p>O comentário de cada questão é a justificativa oficial publicada pela banca examinadora ou um texto próprio da plataforma. Nem todas as questões têm comentário nesta fase. O usuário não deve copiar ou redistribuir conteúdo protegido sem autorização. Questões de concursos são utilizadas conforme a disponibilidade e os direitos aplicáveis às respectivas provas.</p>
           </section>
           <section>
             <h2 className="text-lg font-semibold text-text-base">6. Atendimento</h2>

@@ -1,6 +1,6 @@
 # CLAUDE.md — Estudee
 
-Plataforma web de simulados gamificados para concursos públicos, com questões de provas anteriores, comentário gerado por IA, pontuação calculada no servidor e ranking.
+Plataforma web de simulados gamificados para concursos públicos, com questões de provas anteriores, comentário em cada questão (da banca ou gerado por IA), pontuação calculada no servidor e ranking.
 
 Este arquivo é a fonte de verdade para o Claude Code. Se um pedido conflitar com ele, avise antes de implementar. Itens marcados **(em aberto)** não devem ser assumidos: pergunte.
 
@@ -19,7 +19,7 @@ Este arquivo substitui o antigo `CLAUDE2.md`, o relatório de pontuação e a au
 
 O usuário monta um simulado (filtros → tamanho), responde questão por questão, vê correção e comentário logo após cada resposta e, **ao finalizar**, vê seus pontos, acertos e desempenho por matéria. Os pontos alimentam o ranking.
 
-Diferenciais: pontuação variável (dificuldade, tempo, sequência de acertos), streak diário de estudo (planejado, ainda não implementado), ranking local/estadual/nacional e comentário explicativo em cada questão, gerado por um agente de IA.
+Diferenciais: pontuação variável (dificuldade, tempo, sequência de acertos), streak diário de estudo (planejado, ainda não implementado), ranking local/estadual/nacional e comentário explicativo em cada questão (justificativa oficial da banca ou texto gerado por um agente de IA).
 
 **Planos** (valores e limites vivem no banco, em `planos_config`, nunca no código):
 
@@ -47,7 +47,7 @@ Lacunas do schema para esse foco: `carreiras` e `cargos` só têm `nome` e `slug
 
 - `/estudar` **é** a tela do simulado (não existe `/simulado`; o middleware ainda lista esse prefixo).
 - Sem `?sessao=`, `/estudar` retoma a sessão em andamento (`obter_sessao_em_andamento`) ou orienta a criar uma nova.
-- Rotas privadas: `/dashboard`, `/estudar`, `/filtros`, `/resultado`, `/ranking`, `/perfil`, `/estatisticas`, `/checkout/premium`, `/auth/reset-password`.
+- Rotas privadas: `/dashboard`, `/estudar`, `/filtros`, `/resultado`, `/perfil`, `/estatisticas`, `/checkout/premium`, `/auth/reset-password`.
 - Rotas públicas: `/`, `/login`, `/cadastro`, `/termos`, `/privacidade`.
 
 ## 4. Pontuação (versão 1)
@@ -108,9 +108,13 @@ Regra: nunca guardar total agregado fora de `ranking_pontos`; estatísticas deri
 
 **SOBRECARGA DE RPC (corrigido em 14/11):** a `20261112000000` criou `iniciar_sessao` com `integer[]` e a `20261113000000` a reescreveu com `smallint[]`. Como `CREATE OR REPLACE` só substitui a função de assinatura idêntica, as duas coexistiram e o PostgREST falhava com **PGRST203** ("Could not choose the best candidate function"), impedindo qualquer simulado de começar. A `20261114000000` remove a sobrecarga legada. **Regra: nenhuma RPC do app pode ter mais de uma assinatura** — o PostgREST não desambigua overloads com os mesmos nomes de parâmetro e tipos diferentes. O teste `supabase/tests/responder_questao_scoring.sql` verifica isso.
 
+**PONTUAÇÃO E RANKING OCULTOS DA INTERFACE (11/12):** para a fase de testes do site, o app não mostra pontos nem ranking: saíram o card de pontos e os "pontos" por simulado do dashboard, de `/estatisticas` e de `/resultado`, o item e a rota `/ranking`, e a seção Ranking (nickname e opt-in) do perfil. A Localização (UF e município) continua no perfil. **Nada mudou no banco:** `responder_questao` ainda calcula pontos e alimenta `ranking_pontos`, e as RPCs `obter_ranking` e `obter_minha_posicao` seguem existindo, para reativar depois (o código removido está no histórico do git). Landing, painel de login, `/termos` e `/privacidade` já foram atualizados; o texto do Premium (Pix) foi deixado como estava.
+
+**LOGS, EXCLUSÃO DE CONTA E SIMULADOS PARADOS (11/12):** `excluir_minha_conta()` (authenticated) apaga `auth.users` e o resto sai por CASCADE; o app confirma a senha e apaga o avatar do Storage antes (`useExcluirConta`, seção Excluir conta do perfil). `logs_acesso` (service_role apenas, sem FK para o usuário) guarda cadastro, login e exclusao_conta com IP e user-agent lidos de `request.headers` pelas funções `registrar_log_acesso` (client) e `inserir_log_acesso` (interna); **retenção de 6 meses** (Marco Civil art. 15; confirmar com advogado, antes se falava em 5 anos), limpeza diária por pg_cron (`limpar_logs_acesso`). `concluir_sessoes_inativas()` roda de hora em hora (pg_cron) e conclui simulados com mais de 48 h sem atividade: com resposta vira `finalizado` (em branco = sem resposta, marca `filtros.concluida_automaticamente`), sem nenhuma vira `abandonado`. `abandonar_sessoes_inativas()` (30 dias) ficou obsoleta. Início de simulado não é logado.
+
+**FILTRO DE VESTIBULAR (10/12):** `cargos.instituicao` guarda a sigla da universidade, preenchida por gatilho em cargos chamados "Vestibular <SIGLA> ...". `listar_vestibulares()` devolve as siglas com questões ativas, `iniciar_sessao` aceita `p_vestibulares` e as telas identificam a questão como "Vestibular <SIGLA>". Provas com estado "Nacional" não mostram estado.
+
 **Pendências conhecidas:**
-- Logs de acesso com retenção mínima de 5 anos (LGPD/Marco Civil): a tabela `logs_acesso` da `main` não está nas migrations atuais. Recriar e registrar login, início de simulado e encerramento de conta.
-- `abandonar_sessoes_inativas()` existe (30 dias) mas **não está agendada**. Código usa o status `abandonado` (documentação antiga dizia `abandonada`; usar `abandonado`).
 - `config.toml` aponta para `supabase/seed.sql`, que não existe (quebra `db reset`).
 - Teste E2E em navegador com conta real nunca foi feito.
 - Termos comerciais do Pix e licenciamento das questões de bancas.
@@ -152,11 +156,15 @@ Regra: nunca guardar total agregado fora de `ranking_pontos`; estatísticas deri
 
 **Origem das questões:** provas públicas já aplicadas. Toda questão exibida identifica banca e concurso de origem.
 
-**Comentários (`justificativa`):** gerados por um **agente de IA** que coleta as questões de provas anteriores e produz o comentário de cada uma. O agente fica **fora deste repositório**; o contrato com o app é o CSV abaixo.
+**Comentários (`justificativa`):** têm duas origens aceitas, registradas em `justificativa_origem`:
+- `banca`: justificativa oficial publicada pela própria banca (respostas aos recursos ou gabarito comentado), sem os trechos administrativos sobre o recurso. É a preferida quando existe.
+- texto próprio, gerado por um **agente de IA**, quando a banca não publica.
+
+Os agentes ficam **fora deste repositório**; o contrato com o app é o CSV abaixo.
 
 Regras para o agente e para o app:
 - O gabarito vem da prova oficial da banca. O agente **nunca infere nem inventa gabarito**; se o gabarito oficial é desconhecido ou inconsistente, a questão entra com o `status_gabarito` correspondente e **não fica ativa**.
-- O comentário deve ser texto próprio, explicativo e coerente com o gabarito. **Nunca copiar** gabarito comentado de outras plataformas (QConcursos, Gran, TEC etc.).
+- O comentário é texto próprio ou a justificativa oficial da banca, sempre explicativo e coerente com o gabarito. **Nunca copiar** gabarito comentado de outras plataformas (QConcursos, Gran, TEC etc.).
 - Questão anulada entra com `status_gabarito = anulada`.
 - Questão ativa exige status de gabarito definitivo (ou anulada) e comentário preenchido; o seed rejeita o CSV inteiro se houver violação.
 
@@ -197,7 +205,7 @@ Regras para o agente e para o app:
 - **Banca:** organizadora da prova (FGV, CEBRASPE, FUNDATEC...)
 - **Matéria:** disciplina (Direito Penal, Português...)
 - **Gabarito:** alternativa correta
-- **Justificativa / comentário:** explicação da questão gerada pelo agente de IA
+- **Justificativa / comentário:** explicação da questão, oficial da banca ou gerada pelo agente de IA
 - **Sessão / simulado:** conjunto de N questões gerado pelos filtros
 - **Sequência:** acertos seguidos dentro de uma sessão (multiplicador de pontos)
 - **Streak diário / sequência de estudos:** dias consecutivos em que o usuário estudou (planejado; não confundir com a sequência de acertos)

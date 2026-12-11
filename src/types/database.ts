@@ -1,4 +1,4 @@
-﻿
+
 export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[]
 
 export type Database = {
@@ -53,11 +53,11 @@ export type Database = {
                   ]
                 },"cargos": {
                   Row: {
-                    "id": number,"nome": string,"slug": string
+                    "id": number,"instituicao": string | null,"nome": string,"slug": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "id"?: never,"nome": string,"slug": string
+                    "id"?: never,"instituicao"?: string | null,"nome": string,"slug": string
                   }
                   Update: {
                     "id"?: never,"nome"?: string,"slug"?: string
@@ -280,7 +280,16 @@ isOneToOne: false
 { Args: { "p_sessao_id": string }; Returns: Json
                            },
 "iniciar_sessao":
-{ Args: { "p_banca_ids"?: (number)[],"p_materia_ids"?: (number)[],"p_mostrar_gabarito_agora"?: boolean,"p_total_questoes": number }; Returns: Json
+{ Args: { "p_banca_ids"?: (number)[],"p_materia_ids"?: (number)[],"p_mostrar_gabarito_agora"?: boolean,"p_total_questoes": number,"p_vestibulares"?: (string)[] }; Returns: Json
+                           },
+"excluir_minha_conta":
+{ Args: Record<PropertyKey, never>; Returns: undefined
+                           },
+"registrar_log_acesso":
+{ Args: { p_evento: string; p_user_id?: string }; Returns: undefined
+                           },
+"listar_vestibulares":
+{ Args: Record<PropertyKey, never>; Returns: (string)[]
                            },
 "obter_estatisticas":
 { Args: Record<PropertyKey, never>; Returns: Json

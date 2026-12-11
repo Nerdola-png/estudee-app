@@ -10,7 +10,6 @@ export default function EstudeeLandingPage() {
           {[
             { label: 'Recursos', href: '#recursos' },
             { label: 'Planos', href: '#planos' },
-            { label: 'Ranking', href: '#ranking' },
             { label: 'Privacidade', href: '/privacidade' },
           ].map((item) => (
             <Link key={item.label} href={item.href} className="text-muted no-underline text-sm font-medium hover:text-text-base transition-colors">
@@ -111,7 +110,7 @@ export default function EstudeeLandingPage() {
             { n: 1, title: 'Crie sua conta', desc: 'Defina seu foco e organize sua rotina de estudo' },
             { n: 2, title: 'Escolha o foco', desc: 'Combine bancas, matérias e tamanho do simulado' },
             { n: 3, title: 'Responda', desc: 'Corrija suas respostas e tenha acesso aos comentários' },
-            { n: 4, title: 'Veja o resultado', desc: 'Acompanhe seus acertos por matéria e sua pontuação' },
+            { n: 4, title: 'Veja o resultado', desc: 'Acompanhe seus acertos por matéria e o tempo de estudo' },
           ].map(({ n, title, desc }) => (
             <div key={n} className="bg-surface border border-border rounded-xl p-5">
               <div className="font-bebas text-4xl text-accent mb-3">{n}</div>
@@ -127,14 +126,14 @@ export default function EstudeeLandingPage() {
       {/* Features */}
       <div id="recursos" className="mx-auto max-w-275 px-4 py-14 sm:px-8 sm:py-20 lg:px-10">
         <div className="text-xs font-bold tracking-widest text-accent uppercase mb-2">Recursos</div>
-        <div className="font-bebas text-4xl tracking-wide text-text-base mb-2">QUESTÕES QUE JÁ CAÍRAM, COM COMENTÁRIOS</div>
-        <p className="text-muted text-sm mb-10">Um ciclo de estudo construído em torno de questões de provas anteriores e comentários que explicam cada resposta.</p>
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
+        <div className="font-bebas text-4xl tracking-wide text-text-base mb-2">QUESTÕES QUE JÁ CAÍRAM, DE VÁRIAS BANCAS</div>
+        <p className="text-muted text-sm mb-10">Um ciclo de estudo construído em torno de questões de provas anteriores, com correção imediata e comentários em um número crescente de questões.</p>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-5 lg:grid-cols-4">
           {[
-            { icon: '🎯', title: 'Filtros de estudo', desc: 'Combine as bancas e matérias disponíveis para montar um simulado alinhado ao seu foco.' },
-            { icon: '✍️', title: 'Questões comentadas', desc: 'Veja o comentário da questão ao final do simulado, ou em tempo real.' },
-            { icon: '📊', title: 'Desempenho por matéria', desc: 'Acompanhe seus acertos, pontuação e tempo médio a partir dos simulados finalizados.' },
-            { icon: '🏆', title: 'Ranking', desc: 'Ative sua participação no ranking para acompanhar os recortes regional e nacional.' },
+            { icon: '🎯', title: 'Filtros de estudo', desc: 'Combine bancas, matérias e vestibulares para montar um simulado alinhado ao seu foco.' },
+            { icon: '✍️', title: 'Questões comentadas', desc: 'Veja a correção e, nas questões que já têm comentário, a explicação ao final do simulado ou em tempo real.' },
+            { icon: '📊', title: 'Desempenho por matéria', desc: 'Acompanhe seus acertos e tempo médio a partir dos simulados finalizados.' },
+            { icon: '🎓', title: 'Vestibulares e ENEM', desc: 'Treine com provas de vestibulares e do ENEM, filtrando pela universidade que você quer.' },
           ].map(({ icon, title, desc }) => (
             <div key={title} className="bg-surface border border-border rounded-xl p-5">
               <div className="text-3xl mb-3">{icon}</div>
@@ -147,9 +146,9 @@ export default function EstudeeLandingPage() {
 
       <div className="mx-4 h-px bg-border sm:mx-8 lg:mx-10" />
 
-      {/* Planos + Ranking */}
+      {/* Planos */}
       <div className="mx-auto max-w-275 px-4 py-14 sm:px-8 sm:py-20 lg:px-10">
-        <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-2 lg:gap-15">
+        <div className="grid grid-cols-1 items-start gap-10">
           <div id="planos">
             <div className="text-xs font-bold tracking-widest text-accent uppercase mb-2">Planos</div>
             <div className="font-bebas text-4xl tracking-wide text-text-base mb-2">ESCOLHA SEU RITMO</div>
@@ -160,11 +159,8 @@ export default function EstudeeLandingPage() {
                 <div className="font-semibold text-text-base mb-1">Gratuito</div>
                 <div className="font-bebas text-3xl text-accent mb-4">Grátis</div>
                 <ul className="flex flex-col gap-2 mb-5">
-                  {['Simulados de 10 a 40 questões', 'Pontuação e estatísticas', 'Filtros por banca e matéria'].map((i) => (
+                  {['Simulados de 10 a 40 questões', 'Estatísticas de desempenho', 'Filtros por banca, matéria e vestibular'].map((i) => (
                     <li key={i} className="text-xs text-muted flex items-center gap-1.5">✓ {i}</li>
-                  ))}
-                  {['Ranking completo'].map((i) => (
-                    <li key={i} className="text-xs text-border flex items-center gap-1.5 line-through">✗ {i} (Premium)</li>
                   ))}
                 </ul>
                 <Link
@@ -180,7 +176,7 @@ export default function EstudeeLandingPage() {
                 <div className="font-semibold text-text-base mb-1">Premium</div>
                 <div className="font-bebas text-3xl text-accent mb-4">Ativação manual</div>
                 <ul className="flex flex-col gap-2 mb-5">
-                  {['Simulados de até 100 questões', 'Rankings nacional, estadual e municipal'].map((i) => (
+                  {['Tudo do plano gratuito', 'Simulados de até 100 questões'].map((i) => (
                     <li key={i} className="text-xs text-muted flex items-center gap-1.5">✓ {i}</li>
                   ))}
                 </ul>
@@ -188,17 +184,6 @@ export default function EstudeeLandingPage() {
                   Consultar Premium
                 </Link>
               </div>
-            </div>
-          </div>
-
-          {/* Ranking preview */}
-          <div id="ranking">
-            <div className="text-xs font-bold tracking-widest text-accent uppercase mb-2">Ranking</div>
-            <div className="font-bebas text-4xl tracking-wide text-text-base mb-2">RANKING COM PARTICIPAÇÃO OPCIONAL</div>
-            <p className="text-sm text-muted mb-6">A lista real é formada por quem ativou a participação no perfil. O acesso completo requer conta Premium.</p>
-            <div className="rounded-xl border border-border bg-surface p-6">
-              <p className="text-sm font-medium text-text-base">Ainda não há uma prévia pública.</p>
-              <p className="mt-2 text-sm leading-6 text-muted">Não exibimos nomes ou pontuações fictícias. O ranking será montado com dados reais dos participantes opt-in.</p>
             </div>
           </div>
         </div>
@@ -219,7 +204,6 @@ export default function EstudeeLandingPage() {
             <h5 className="text-xs font-bold uppercase tracking-widest text-muted mb-1">Plataforma</h5>
             <Link href="#recursos" className="text-sm text-muted no-underline hover:text-text-base transition-colors">Recursos</Link>
             <Link href="#planos" className="text-sm text-muted no-underline hover:text-text-base transition-colors">Planos</Link>
-            <Link href="#ranking" className="text-sm text-muted no-underline hover:text-text-base transition-colors">Ranking</Link>
             <Link href="/cadastro" className="text-sm text-muted no-underline hover:text-text-base transition-colors">Criar conta</Link>
           </div>
           <div className="flex flex-col gap-2">

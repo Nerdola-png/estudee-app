@@ -2,6 +2,8 @@
 
 import Link from 'next/link';
 import RodapeLegal from '@/app/components/RodapeLegal';
+import { partesOrigemQuestao } from '@/lib/origem-questao';
+import { ImagensQuestao } from '@/app/components/ImagensQuestao';
 import type { RevisaoSessao } from '@/schema/revisao';
 
 type RevisaoClientProps = {
@@ -80,27 +82,29 @@ export default function RevisaoClient({ sessaoId, revisao }: RevisaoClientProps)
                   <p className="whitespace-pre-line text-base leading-7 text-text-base/90">
                     {questao.texto_base.conteudo}
                   </p>
+                  {questao.texto_base.imagens.length > 0 && (
+                    <div className="mt-4">
+                      <ImagensQuestao imagens={questao.texto_base.imagens} />
+                    </div>
+                  )}
                   {questao.texto_base.fonte && (
                     <p className="mt-3 text-xs text-muted">Fonte: {questao.texto_base.fonte}</p>
                   )}
                 </div>
               )}
 
-              {questao.banca || questao.ano || questao.cargo || questao.estado_prova && (
+              {partesOrigemQuestao(questao).length > 0 && (
                 <p className="mb-2 text-xs font-bold uppercase tracking-[0.18em] text-muted">
-                  (
-                  {questao.banca}{questao.banca && questao.ano ? ', ' : null}
-                  {questao.ano}{questao.ano && (questao.cargo || questao.estado_prova) ? ', ' : null}
-                  {questao.cargo}{questao.cargo && questao.estado_prova ? ', ' : null}
-                  {questao.estado_prova}
-                  )
+                  ({partesOrigemQuestao(questao).join(', ')})
                 </p>
               )}
               <div className="mb-6 rounded-lg border border-border bg-bg/40 p-4">
-                <p className="text-lg font-medium leading-8 text-text-base md:text-xl">
+                <p className="whitespace-pre-line text-lg font-medium leading-8 text-text-base md:text-xl">
                   {questao.enunciado}
                 </p>
               </div>
+
+              <ImagensQuestao imagens={questao.imagens} />
 
               <div className="space-y-3">
                 {questao.alternativas.map((alternativa) => {

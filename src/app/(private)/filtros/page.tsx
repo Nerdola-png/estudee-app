@@ -20,6 +20,7 @@ export default function FiltrosPage() {
   const iniciarSessao = useIniciarSessao();
   const [bancaIds, setBancaIds] = useState<string[]>([]);
   const [materiaIds, setMateriaIds] = useState<string[]>([]);
+  const [vestibulares, setVestibulares] = useState<string[]>([]);
   const [quantidade, setQuantidade] = useState('20');
   const [mostrarGabaritoAgora, setMostrarGabaritoAgora] = useState(true);
 
@@ -31,10 +32,16 @@ export default function FiltrosPage() {
     .map((id) => opcoes?.materias.find((item) => String(item.id) === id)?.nome)
     .filter((nome): nome is string => Boolean(nome))
     .join(', ') || 'Todas';
+  const vestibularSelecionado = vestibulares
+    .map((id) => opcoes?.vestibulares.find((item) => item.id === id)?.nome)
+    .filter((nome): nome is string => Boolean(nome))
+    .join(', ');
   const tamanhosDisponiveis = opcoes?.tamanhosPermitidos ?? [];
   const tamanhosPremium = opcoes?.tamanhosPremium ?? [];
   const temTamanhoPremiumBloqueado = tamanhosPremium.some((item) => !tamanhosDisponiveis.includes(item));
-  const resumo = `${bancaSelecionada} • ${materiaSelecionada} • ${quantidade} questões`;
+  const resumo = [bancaSelecionada, materiaSelecionada, vestibularSelecionado, `${quantidade} questões`]
+    .filter(Boolean)
+    .join(' • ');
 
   const handleSubmit = async () => {
     try {
@@ -42,6 +49,7 @@ export default function FiltrosPage() {
         totalQuestoes: Number(quantidade),
         bancaIds: bancaIds.map(Number),
         materiaIds: materiaIds.map(Number),
+        vestibulares,
         mostrarGabaritoAgora,
       });
       router.push(`/estudar?sessao=${encodeURIComponent(sessao.sessao_id)}`);
@@ -78,9 +86,6 @@ export default function FiltrosPage() {
                 <h2 className="text-lg font-semibold text-text-base">Filtros do simulado</h2>
                 <p className="text-sm text-muted">Escolha o foco do seu treino.</p>
               </div>
-              <span className="rounded-full border border-accent/30 bg-accent/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.18em] text-accent">
-                Curadoria
-              </span>
             </div>
 
             <div className="grid gap-5 md:grid-cols-2">
@@ -103,6 +108,19 @@ export default function FiltrosPage() {
                 onChange={setMateriaIds}
                 disabled={carregandoOpcoes || Boolean(erroOpcoes)}
               />
+
+              <div className="md:col-span-2">
+                <MultiAutocomplete
+                  label="Vestibular"
+                  placeholder="Digite para buscar vestibulares..."
+                  emptyMessage="Nenhum vestibular encontrado."
+                  options={opcoes?.vestibulares ?? []}
+                  selectedIds={vestibulares}
+                  onChange={setVestibulares}
+                  disabled={carregandoOpcoes || Boolean(erroOpcoes)}
+                />
+                <p className="mt-2 text-xs text-muted">Deixe em branco para não filtrar por vestibular.</p>
+              </div>
 
               <div className="space-y-2">
                 <label className="text-sm font-medium text-text-base">Quantidade</label>
@@ -206,11 +224,11 @@ export default function FiltrosPage() {
           <aside className="space-y-6">
             <div className="rounded-2xl border border-border bg-surface p-5">
               <p className="mb-3 text-[11px] font-bold uppercase tracking-[0.18em] text-accent">
-                Benefício
+                Dica
               </p>
-              <h3 className="mb-3 text-xl font-semibold text-text-base">Foco no que realmente importa</h3>
+              <h3 className="mb-3 text-xl font-semibold text-text-base">Treine o que cai na sua prova</h3>
               <p className="text-sm leading-6 text-muted">
-                O treinamento prioriza questões relevantes para seu alvo, evitando volume vazio e mantendo a curva de estudo mais eficiente.
+                Combine bancas, matérias e vestibulares para montar um simulado com o foco do seu concurso ou exame.
               </p>
             </div>
 
@@ -228,6 +246,12 @@ export default function FiltrosPage() {
                   <span>Matéria</span>
                   <span className="font-medium text-text-base">{materiaSelecionada}</span>
                 </div>
+                {vestibularSelecionado && (
+                  <div className="flex items-center justify-between gap-3">
+                    <span>Vestibular</span>
+                    <span className="text-right font-medium text-text-base">{vestibularSelecionado}</span>
+                  </div>
+                )}
                 <div className="flex items-center justify-between gap-3">
                   <span>Quantidade</span>
                   <span className="font-medium text-text-base">{quantidade}</span>

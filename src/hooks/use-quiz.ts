@@ -3,6 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { z } from 'zod';
 import { createClient } from '@/lib/supabase/client';
+import { imagemSchema } from '@/schema/imagem';
 
 const alternativaSchema = z.object({
   key: z.string(),
@@ -15,11 +16,6 @@ const resultadoSchema = z.object({
   gabarito: z.string().nullable().optional(),
   justificativa: z.string().nullable().optional(),
   justificativa_alternativas: z.unknown().nullable().optional(),
-});
-
-const imagemSchema = z.object({
-  path: z.string(),
-  alt: z.string(),
 });
 
 const textoBaseSchema = z.object({
@@ -79,17 +75,19 @@ export function useOpcoesSimulado() {
   return useQuery({
     queryKey: ['opcoes-simulado'],
     queryFn: async () => {
-      const [bancasResult, materiasResult] = await Promise.all([
+      const [bancasResult, materiasResult, vestibularesResult] = await Promise.all([
         supabase.from('bancas').select('id,nome').order('nome'),
         supabase.from('materias').select('id,nome').order('nome'),
+        supabase.rpc('listar_vestibulares'),
       ]);
 
       if (bancasResult.error) throw bancasResult.error;
       if (materiasResult.error) throw materiasResult.error;
+      if (vestibularesResult.error) throw vestibularesResult.error;
 
       const [planoResult, planosResult] = await Promise.all([
         supabase.rpc('plano_atual_usuario'),
-        supabase.from('planos_config').select('plano,tamanhos_permitidos,ranking_visivel'),
+        supabase.from('planos_config').select('plano,tamanhos_permitidos'),
       ]);
 
       if (planoResult.error) throw planoResult.error;
@@ -106,8 +104,8 @@ export function useOpcoesSimulado() {
       return {
         bancas: bancasResult.data,
         materias: materiasResult.data,
+        vestibulares: vestibularesResult.data.map((sigla) => ({ id: sigla, nome: `Vestibular ${sigla}` })),
         plano: planoAtual,
-        rankingVisivel: planoAtualConfig.ranking_visivel,
         tamanhosPermitidos: planoAtualConfig.tamanhos_permitidos,
         tamanhosPremium: planoPremium.tamanhos_permitidos,
       };
@@ -124,12 +122,14 @@ export function useIniciarSessao() {
       totalQuestoes: number;
       bancaIds: number[];
       materiaIds: number[];
+      vestibulares: string[];
       mostrarGabaritoAgora?: boolean;
     }) => {
       const { data, error } = await supabase.rpc('iniciar_sessao', {
         p_total_questoes: input.totalQuestoes,
         p_banca_ids: input.bancaIds.length > 0 ? input.bancaIds : undefined,
         p_materia_ids: input.materiaIds.length > 0 ? input.materiaIds : undefined,
+        p_vestibulares: input.vestibulares.length > 0 ? input.vestibulares : undefined,
         p_mostrar_gabarito_agora: input.mostrarGabaritoAgora ?? true,
       });
 
@@ -210,75 +210,6 @@ export function useFinalizarSessao(sessaoId: string) {
 
       if (error) throw error;
       return data;
-    },
-  });
-}
-
-const rankingSchema = z.object({
-  escopo: z.enum(['nacional', 'estadual', 'municipal']),
-  periodo: z.enum(['geral', 'semanal', 'mensal']),
-  ranking: z.array(z.object({
-    posicao: z.number().int(),
-    nickname: z.string().nullable(),
-    pontos: z.number(),
-  })),
-  minha_posicao: z.object({
-    escopo: z.string(),
-    periodo: z.string(),
-    posicao: z.number().int().nullable(),
-    pontos: z.number().nullable(),
-  }),
-});
-
-export type Ranking = z.infer<typeof rankingSchema>;
-
-export function useRanking(
-  escopo: 'nacional' | 'estadual' | 'municipal',
-  periodo: 'geral' | 'semanal' | 'mensal',
-  enabled = true,
-) {
-  const supabase = createClient();
-
-  return useQuery({
-    queryKey: ['ranking', escopo, periodo],
-    enabled,
-    queryFn: async () => {
-      const { data, error } = await supabase.rpc('obter_ranking', {
-        p_escopo: escopo,
-        p_periodo: periodo,
-      });
-
-      if (error) throw error;
-      return rankingSchema.parse(data);
-    },
-  });
-}
-
-const posicaoSchema = z.object({
-  escopo: z.string(),
-  periodo: z.string(),
-  posicao: z.number().int().nullable(),
-  pontos: z.number().nullable(),
-});
-
-export function useMinhaPosicao(
-  escopo: 'nacional' | 'estadual' | 'municipal',
-  periodo: 'geral' | 'semanal' | 'mensal',
-  enabled = true,
-) {
-  const supabase = createClient();
-
-  return useQuery({
-    queryKey: ['minha-posicao', escopo, periodo],
-    enabled,
-    queryFn: async () => {
-      const { data, error } = await supabase.rpc('obter_minha_posicao', {
-        p_escopo: escopo,
-        p_periodo: periodo,
-      });
-
-      if (error) throw error;
-      return posicaoSchema.parse(data);
     },
   });
 }

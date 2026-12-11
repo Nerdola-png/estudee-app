@@ -11,6 +11,8 @@ import {
   useSessaoQuiz,
 } from '@/hooks/use-quiz';
 import RodapeLegal from '@/app/components/RodapeLegal';
+import { partesOrigemQuestao } from '@/lib/origem-questao';
+import { ImagensQuestao } from '@/app/components/ImagensQuestao';
 
 function formatarTempo(segundos: number) {
   const horas = Math.floor(segundos / 3600);
@@ -20,30 +22,6 @@ function formatarTempo(segundos: number) {
   return horas > 0
     ? `${horas.toString().padStart(2, '0')}:${minutos.toString().padStart(2, '0')}:${segundosRestantes.toString().padStart(2, '0')}`
     : `${minutos.toString().padStart(2, '0')}:${segundosRestantes.toString().padStart(2, '0')}`;
-}
-
-function normalizarTexto(valor: unknown) {
-  return String(valor ?? '')
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-    .trim();
-}
-
-// Em provas que não são de concurso, mostra o tipo da prova no lugar do cargo.
-// Para incluir novas regras, basta acrescentar uma linha abaixo.
-const TIPOS_DE_PROVA: { rotulo: string; padrao: RegExp }[] = [
-  { rotulo: 'ENEM', padrao: /\benem\b/ },
-  { rotulo: 'OAB', padrao: /\boab\b|^advogad[oa]$/ },
-  { rotulo: 'Vestibular', padrao: /vestibular|universitari/ },
-];
-
-function rotuloCargoOuProva(banca: unknown, cargo: unknown) {
-  const textoBanca = normalizarTexto(banca);
-  const textoCargo = normalizarTexto(cargo);
-
-  const tipo = TIPOS_DE_PROVA.find(({ padrao }) => padrao.test(textoBanca) || padrao.test(textoCargo));
-  return tipo ? tipo.rotulo : cargo;
 }
 
 export default function EstudarClient({ sessaoId }: { sessaoId: string }) {
@@ -190,9 +168,7 @@ export default function EstudarClient({ sessaoId }: { sessaoId: string }) {
   }
 
   // Ex.: "FGV, 2023, Analista Judiciário, Nacional" ou "FGV, 2023, OAB, SP" (só inclui o que existir)
-  const origemQuestao = [questao.banca, questao.ano, rotuloCargoOuProva(questao.banca, questao.cargo), questao.estado_prova]
-    .filter((parte) => parte !== null && parte !== undefined && String(parte).trim() !== '')
-    .join(', ');
+  const origemQuestao = partesOrigemQuestao(questao).join(', ');
 
   const respostaAtual = responder.data && responder.variables?.questaoId === questao.id
     ? responder.data
@@ -292,17 +268,24 @@ export default function EstudarClient({ sessaoId }: { sessaoId: string }) {
                 <p className="mb-2 text-base font-semibold text-text-base">{questao.texto_base.titulo}</p>
               )}
               <p className="whitespace-pre-line text-base leading-7 text-text-base/90">{questao.texto_base.conteudo}</p>
+              {questao.texto_base.imagens.length > 0 && (
+                <div className="mt-4">
+                  <ImagensQuestao imagens={questao.texto_base.imagens} />
+                </div>
+              )}
               {questao.texto_base.fonte && (
                 <p className="mt-3 text-xs text-muted">Fonte: {questao.texto_base.fonte}</p>
               )}
             </div>
           )}
           <div className="mb-6 rounded-lg border border-border bg-bg/40 p-4">
-            <p className="text-lg font-medium leading-8 text-text-base md:text-xl">
+            <p className="whitespace-pre-line text-lg font-medium leading-8 text-text-base md:text-xl">
               {origemQuestao && `(${origemQuestao}) `}
               {questao.enunciado}
             </p>
           </div>
+
+          <ImagensQuestao imagens={questao.imagens} />
 
           <div className="space-y-3">
             {questao.alternativas.map((alternativa) => {

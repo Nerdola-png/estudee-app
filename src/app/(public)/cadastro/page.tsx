@@ -20,7 +20,7 @@ import {
 import { cadastroSchema, type CadastroData } from "@/schema/cadastro";
 
 const ESTADOS_BR = ["AC","AL","AP","AM","BA","CE","DF","ES","GO","MA","MT","MS","MG","PA","PB","PR","PE","PI","RJ","RN","RS","RO","RR","SC","SP","SE","TO"];
-const CONCURSOS = ["Brigada Militar do Rio Grande do Sul (BM-RS)", "Polícia Civil do Rio Grande do Sul (PC-RS)", "Ainda não defini"];
+const CONCURSOS = ["Carreiras jurídicas", "Carreiras policiais", "Carreiras bancárias", "Vestibulares e ENEM", "Outro", "Ainda não defini"];
 
 export default function CadastroPage() {
   const router = useRouter();
@@ -82,6 +82,9 @@ export default function CadastroPage() {
       setError("root", { message: "A conta não foi criada. Tente novamente." });
       return;
     }
+
+    // Registro de acesso (Marco Civil). Uma falha aqui não pode impedir o cadastro.
+    await supabase.rpc("registrar_log_acesso", { p_evento: "cadastro", p_user_id: authData.user.id });
 
     if (avatarFile && authData.session) {
       const path = `${authData.user.id}/avatar`;
@@ -182,7 +185,7 @@ export default function CadastroPage() {
             <div>
               <div className="text-sm font-semibold mb-1">Foto de perfil</div>
               <div className="text-xs text-muted leading-snug">
-                Sua foto aparece no ranking.<br />
+                Sua foto aparece no seu perfil.<br />
                 <button
                   type="button"
                   onClick={() => avatarInputRef.current?.click()}

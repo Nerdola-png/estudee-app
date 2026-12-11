@@ -5,7 +5,7 @@ import { Combobox } from '@base-ui/react/combobox';
 import { Check, Search, X } from 'lucide-react';
 
 export interface MultiAutocompleteOption {
-  id: number;
+  id: number | string;
   nome: string;
 }
 

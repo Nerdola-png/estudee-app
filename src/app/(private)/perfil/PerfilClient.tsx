@@ -8,7 +8,7 @@ import { DadosPessoaisSection } from './sections/DadosPessoaisSection';
 import { LocalizacaoSection } from './sections/LocalizacaoSection';
 import { SegurancaSection } from './sections/SegurancaSection';
 import { AvatarSection } from './sections/AvatarSection';
-import { RankingSection } from './sections/RankingSection';
+import { ExcluirContaSection } from './sections/ExcluirContaSection';
 import { Button } from '@/app/components/ui/button';
 import { useSalvarPerfil } from '@/hooks/use-perfil';
 import { perfilSchema } from '@/schema/perfil';
@@ -22,8 +22,6 @@ type PerfilInicial = {
   telefone: string | null;
   concurso_alvo: string | null;
   avatar_url: string | null;
-  nickname: string | null;
-  ranking_opt_in: boolean;
   uf: string | null;
   municipio_ibge: string | null;
 };
@@ -44,10 +42,8 @@ export function PerfilClient({ perfil, email, plano }: PerfilClientProps) {
     defaultValues: {
       telefone: perfil.telefone ?? '',
       concurso_alvo: perfil.concurso_alvo ?? '',
-      nickname: perfil.nickname ?? '',
       uf: perfil.uf ?? '',
       municipio_ibge: perfil.municipio_ibge ?? '',
-      ranking_opt_in: perfil.ranking_opt_in,
     },
   });
 
@@ -60,8 +56,6 @@ export function PerfilClient({ perfil, email, plano }: PerfilClientProps) {
       await salvarPerfil.mutateAsync({
         telefone: data.telefone || null,
         concurso_alvo: data.concurso_alvo || null,
-        nickname: data.nickname || null,
-        ranking_opt_in: data.ranking_opt_in,
         uf: data.uf || null,
         municipio_ibge: data.municipio_ibge || null,
       });
@@ -115,8 +109,6 @@ export function PerfilClient({ perfil, email, plano }: PerfilClientProps) {
               ufInicial={perfil.uf ?? ''}
               municipioIbgeInicial={perfil.municipio_ibge ?? ''}
             />
-
-            <RankingSection nicknameInicial={perfil.nickname ?? ''} />
           </div>
 
           {/* Coluna lateral */}
@@ -151,6 +143,8 @@ export function PerfilClient({ perfil, email, plano }: PerfilClientProps) {
                 </a>
               )}
             </section>
+
+            <ExcluirContaSection userId={perfil.id} />
 
             {/* Botão de salvar flutuante (mobile) */}
             <Button

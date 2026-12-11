@@ -44,11 +44,10 @@ export default async function EstatisticasPage() {
           </Link>
         </header>
 
-        <section className="mb-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <section className="mb-8 grid gap-4 sm:grid-cols-3">
           {[
             { label: 'Questões respondidas', value: resumo.questoes.toLocaleString('pt-BR'), detail: `${resumo.sessoes} simulados finalizados` },
             { label: 'Acertos', value: resumo.acertos.toLocaleString('pt-BR'), detail: `${resumo.percentual}% no histórico` },
-            { label: 'Pontuação', value: resumo.pontos_total.toLocaleString('pt-BR'), detail: 'Pontos acumulados' },
             { label: 'Tempo de estudo', value: formatarTempo(resumo.tempo_ativo_segundos), detail: 'Tempo ativo registrado' },
           ].map((item) => (
             <div key={item.label} className="rounded-2xl border border-border bg-surface p-5">
@@ -85,10 +84,9 @@ export default async function EstatisticasPage() {
                       item.percentual >= 80 ? 'bg-green' : item.percentual >= 60 ? 'bg-accent' : 'bg-red-500'
                     }`} style={{ width: `${item.percentual}%` }} />
                   </div>
-                  <div className="mt-2 flex justify-between text-xs text-muted">
-                    <span>{item.pontos.toLocaleString('pt-BR')} pontos</span>
-                    <span>Média: {item.tempo_medio_segundos.toLocaleString('pt-BR')} s/questão</span>
-                  </div>
+                  <p className="mt-2 text-right text-xs text-muted">
+                    Média: {item.tempo_medio_segundos.toLocaleString('pt-BR')} s/questão
+                  </p>
                 </div>
               ))}
             </div>
@@ -110,7 +108,7 @@ export default async function EstatisticasPage() {
                 <li key={sessao.sessao_id} className="flex flex-wrap items-center justify-between gap-3 py-3">
                   <div>
                     <p className="font-medium text-text-base">
-                      {sessao.acertos}/{sessao.total_questoes} acertos · {sessao.pontos.toLocaleString('pt-BR')} pontos
+                      {sessao.acertos}/{sessao.total_questoes} acertos
                     </p>
                     <p className="text-xs text-muted">
                       {sessao.finalizada_em

@@ -1,8 +1,9 @@
-type Imagem = { path: string; alt: string };
+import type { Imagem } from "@/schema/imagem";
 
 const BUCKET = "questoes-imagens";
 
 function urlPublica(path: string) {
+  if (path.startsWith("https://")) return path;
   const base = process.env.NEXT_PUBLIC_SUPABASE_URL;
   return `${base}/storage/v1/object/public/${BUCKET}/${path}`;
 }

@@ -14,7 +14,7 @@ export default async function DashboardPage() {
   const [perfilResult, planoResult, estatisticasResult, sessaoEmAndamentoResult] = await Promise.all([
     supabase
       .from('profiles')
-      .select('id,nome,sobrenome,cidade,estado,concurso_alvo,avatar_url,nickname,uf,municipio_ibge')
+      .select('id,nome,sobrenome,cidade,estado,concurso_alvo,avatar_url,uf,municipio_ibge')
       .eq('id', user.id)
       .single(),
     supabase.rpc('plano_atual_usuario'),
@@ -65,7 +65,6 @@ export default async function DashboardPage() {
             { href: '/dashboard', icon: '🏠', label: 'Início' },
             { href: '/filtros', icon: '🎯', label: 'Novo simulado' },
             { href: '/estatisticas', icon: '📊', label: 'Estatísticas' },
-            { href: '/ranking', icon: '🏆', label: 'Ranking' },
           ].map(({ href, icon, label }) => (
             <Link
               key={href}
@@ -74,7 +73,6 @@ export default async function DashboardPage() {
             >
               <span className="w-5 text-center text-base">{icon}</span>
               {label}
-              {label === 'Ranking' && !isPremium && <span className="ml-auto text-[11px] opacity-60">🔒</span>}
             </Link>
           ))}
         </nav>
@@ -84,7 +82,7 @@ export default async function DashboardPage() {
             <span className="text-xl">⚡</span>
             <span>
               <span className="block text-[13px] font-semibold text-accent">Conhecer Premium</span>
-              <span className="mt-px block text-[11px] text-muted">Simulados maiores e ranking</span>
+              <span className="mt-px block text-[11px] text-muted">Simulados maiores</span>
             </span>
           </Link>
         )}
@@ -113,11 +111,10 @@ export default async function DashboardPage() {
           </p>
         </header>
 
-        <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          <StatCard label="Pontos acumulados" value={stats.resumo.pontos_total.toLocaleString('pt-BR')} hint="Somente simulados finalizados" accentValue />
-          <StatCard label="Taxa de acerto" value={`${stats.resumo.percentual}%`} hint={`${stats.resumo.acertos} acertos no histórico`} />
+        <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          <StatCard label="Taxa de acerto" value={`${stats.resumo.percentual}%`} hint={`${stats.resumo.acertos} acertos no histórico`} accentValue />
           <StatCard label="Questões respondidas" value={stats.resumo.questoes.toLocaleString('pt-BR')} hint={`${stats.resumo.sessoes} simulados finalizados`} />
-          <StatCard label="Plano atual" value={<span className="mt-1 text-xl">{isPremium ? 'Premium' : 'Gratuito'}</span>} hint={isPremium ? 'Ranking completo disponível' : 'Ranking completo é Premium'} />
+          <StatCard label="Plano atual" value={<span className="mt-1 text-xl">{isPremium ? 'Premium' : 'Gratuito'}</span>} hint={isPremium ? 'Simulados maiores liberados' : 'Simulados maiores são Premium'} />
         </section>
 
         <section className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
@@ -129,7 +126,7 @@ export default async function DashboardPage() {
             <p className="mt-2 max-w-xl text-sm leading-6 text-muted">
               {sessaoEmAndamentoResult.data
                 ? 'Seu progresso está salvo. Retome de onde parou.'
-                : 'Escolha a banca e as matérias. Ao final, veja sua pontuação e onde vale a pena reforçar os estudos.'}
+                : 'Escolha a banca e as matérias. Ao final, veja seus acertos e onde vale a pena reforçar os estudos.'}
             </p>
             <Link
               href={sessaoEmAndamentoResult.data
@@ -167,7 +164,7 @@ export default async function DashboardPage() {
                 <li key={sessao.sessao_id} className="flex flex-wrap items-center justify-between gap-3 py-3">
                   <div>
                     <p className="font-medium text-text-base">
-                      {sessao.acertos}/{sessao.total_questoes} acertos · {sessao.pontos.toLocaleString('pt-BR')} pontos
+                      {sessao.acertos}/{sessao.total_questoes} acertos
                     </p>
                     <p className="text-xs text-muted">
                       {sessao.finalizada_em
@@ -186,9 +183,9 @@ export default async function DashboardPage() {
 
         {!isPremium && (
           <section className="rounded-2xl border border-accent/30 bg-accent/5 p-5 sm:p-7">
-            <h2 className="text-xl font-semibold text-text-base">Acompanhe o ranking completo</h2>
+            <h2 className="text-xl font-semibold text-text-base">Simulados maiores</h2>
             <p className="mt-2 text-sm leading-6 text-muted">
-              Seus acertos inéditos já acumulam pontos. O plano Premium libera a lista nacional, estadual e municipal.
+              O plano Premium libera simulados com mais questões para treinar com mais fôlego.
             </p>
             <Link href="/checkout/premium" className="mt-4 inline-flex text-sm font-semibold text-accent underline">
               Conhecer o plano Premium

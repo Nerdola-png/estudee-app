@@ -13,8 +13,6 @@ export type MunicipioIBGE = z.infer<typeof municipiosSchema>[number];
 // Tipos atualizados para incluir novos campos
 type PerfilUpdate = Pick<
   TablesUpdate<'profiles'>,
-  | 'nickname'
-  | 'ranking_opt_in'
   | 'uf'
   | 'municipio_ibge'
   | 'cidade'
@@ -226,6 +224,49 @@ export function useAlterarEmail(userId: string) {
     },
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ['perfil', userId] });
+    },
+  });
+}
+
+// --- Hook para excluir a própria conta (LGPD) ---
+// Confirma a senha, apaga o avatar do Storage, chama a RPC que remove o usuário e todos os seus dados e encerra a sessão.
+export function useExcluirConta(userId: string) {
+  const supabase = createClient();
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (senhaAtual: string) => {
+      const { data: { user }, error: userError } = await supabase.auth.getUser();
+      if (userError || !user?.email) {
+        throw new Error('Sessão expirada. Faça login novamente.');
+      }
+
+      const { error: signInError } = await supabase.auth.signInWithPassword({
+        email: user.email,
+        password: senhaAtual,
+      });
+      if (signInError) {
+        throw new Error('Senha incorreta.');
+      }
+
+      // O avatar fica no Storage, fora do banco: precisa ser apagado pela API antes de a conta sumir.
+      const { data: arquivos } = await supabase.storage.from('avatars').list(userId);
+      if (arquivos && arquivos.length > 0) {
+        const { error: removeError } = await supabase.storage
+          .from('avatars')
+          .remove(arquivos.map((arquivo) => `${userId}/${arquivo.name}`));
+        if (removeError) {
+          throw new Error('Não foi possível apagar sua foto de perfil. Tente novamente.');
+        }
+      }
+
+      const { error } = await supabase.rpc('excluir_minha_conta');
+      if (error) {
+        throw new Error('Não foi possível excluir a conta. Tente novamente.');
+      }
+
+      await supabase.auth.signOut();
+      queryClient.clear();
     },
   });
 }

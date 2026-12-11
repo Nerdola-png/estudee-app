@@ -84,6 +84,9 @@ function LoginContent() {
       return;
     }
 
+    // Registro de acesso (Marco Civil). Uma falha aqui não pode impedir o login.
+    await supabase.rpc("registrar_log_acesso", { p_evento: "login" });
+
     router.push(redirect);
     router.refresh();
   };

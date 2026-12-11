@@ -68,7 +68,7 @@ export function LocalizacaoSection({
     <section className="rounded-2xl border border-border bg-surface p-5 md:p-7">
       <h2 className="mb-1 text-xl font-semibold text-text-base">Localização</h2>
       <p className="mb-6 text-sm leading-6 text-muted">
-        Informe sua localização para participar dos rankings estaduais e municipais.
+        Informe o estado e o município onde você mora.
       </p>
 
       <div className="grid gap-4 sm:grid-cols-2">
@@ -126,8 +126,7 @@ export function LocalizacaoSection({
       )}
 
       <p className="mt-4 text-xs text-muted">
-        A lista de municípios é carregada automaticamente do IBGE. Selecione o
-        município correto para participar dos rankings locais.
+        A lista de municípios é carregada automaticamente do IBGE.
       </p>
     </section>
   );

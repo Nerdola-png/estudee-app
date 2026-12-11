@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import RodapeLegal from '@/app/components/RodapeLegal';
+import { partesOrigemQuestao } from '@/lib/origem-questao';
 import { z } from 'zod';
 import { createClient } from '@/lib/supabase/server';
 
@@ -101,23 +102,11 @@ export default async function ResultadoPage({
           </Link>
         </header>
 
-        <section className="mb-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <div className="rounded-xl border border-border bg-surface p-5">
-            <p className="text-[11px] uppercase tracking-[0.18em] text-muted">Pontos</p>
-            <p className="mt-3 text-3xl font-bold text-accent">{resultado.pontos_total.toLocaleString('pt-BR')}</p>
-            <p className="mt-1 text-sm text-muted">Pontuação desta sessão</p>
-          </div>
+        <section className="mb-8 grid gap-4 sm:grid-cols-2">
           <div className="rounded-xl border border-border bg-surface p-5">
             <p className="text-[11px] uppercase tracking-[0.18em] text-muted">Acertos</p>
-            <p className="mt-3 text-3xl font-bold text-text-base">{resultado.acertos}/{resultado.questoes_respondidas}</p>
+            <p className="mt-3 text-3xl font-bold text-accent">{resultado.acertos}/{resultado.questoes_respondidas}</p>
             <p className="mt-1 text-sm text-muted">{percentualGeral}% de acerto</p>
-          </div>
-          <div className="rounded-xl border border-border bg-surface p-5">
-            <p className="text-[11px] uppercase tracking-[0.18em] text-muted">Média por questão</p>
-            <p className="mt-3 text-3xl font-bold text-text-base">
-              {resultado.media_pontos_por_questao?.toLocaleString('pt-BR') ?? '—'}
-            </p>
-            <p className="mt-1 text-sm text-muted">Pontos por questão selecionada</p>
           </div>
           <div className="rounded-xl border border-border bg-surface p-5">
             <p className="text-[11px] uppercase tracking-[0.18em] text-muted">Tempo ativo</p>
@@ -173,12 +162,9 @@ export default async function ResultadoPage({
                       <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-accent">
                         Questão {q.ordem}
                       </span>
-                      {q.banca || q.ano || q.cargo || q.estado_prova && (
+                      {partesOrigemQuestao(q).length > 0 && (
                         <span className="text-xs font-medium text-muted">
-                          {q.banca}{q.banca && q.ano ? ' · ' : null}
-                          {q.ano}{q.ano && (q.cargo || q.estado_prova) ? ' · ' : null}
-                          {q.cargo}{q.cargo && q.estado_prova ? ' · ' : null}
-                          {q.estado_prova}
+                          {partesOrigemQuestao(q).join(' · ')}
                         </span>
                       )}
                     </div>
@@ -192,7 +178,7 @@ export default async function ResultadoPage({
                           : `Errou · correta ${q.gabarito}`}
                     </span>
                   </div>
-                  <p className="text-sm leading-6 text-text-base/90">{q.enunciado}</p>
+                  <p className="whitespace-pre-line text-sm leading-6 text-text-base/90">{q.enunciado}</p>
                   <p className="mt-1 text-xs text-muted">
                     {q.materia}
                     {q.resposta_usuario ? ` · sua resposta: ${q.resposta_usuario}` : ''}
@@ -206,11 +192,8 @@ export default async function ResultadoPage({
         <RodapeLegal />
 
         <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:justify-end">
-          <Link href="/filtros" className="inline-flex items-center justify-center rounded-lg border border-border px-5 py-3 text-sm font-medium text-text-base transition-colors hover:border-muted">
+          <Link href="/filtros" className="inline-flex items-center justify-center rounded-lg bg-accent px-5 py-3 text-sm font-semibold text-bg transition-colors hover:bg-accent2">
             Fazer outro simulado
-          </Link>
-          <Link href="/ranking" className="inline-flex items-center justify-center rounded-lg bg-accent px-5 py-3 text-sm font-semibold text-bg transition-colors hover:bg-accent2">
-            Ver ranking
           </Link>
         </div>
       </div>

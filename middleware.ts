@@ -7,7 +7,6 @@ const PROTECTED_ROUTES = [
   '/estudar',
   '/filtros',
   '/resultado',
-  '/ranking',
   '/perfil',
   '/estatisticas',
   '/checkout',
