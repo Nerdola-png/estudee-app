@@ -11,7 +11,10 @@ export const resetSchema = z.object({
 
 export const updatePasswordSchema = z
   .object({
-    senha: z.string().min(8, "Mínimo 8 caracteres."),
+    senha: z.string()
+    .min(10, "Mínimo 10 caracteres.")
+    .regex(/[A-Za-z]/, "Inclua ao menos uma letra.")
+    .regex(/[0-9]/, "Inclua ao menos um número."),
     confirmarSenha: z.string().min(1, "Confirme a nova senha."),
   })
   .refine((data) => data.senha === data.confirmarSenha, {

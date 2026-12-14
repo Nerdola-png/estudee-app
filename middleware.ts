@@ -10,7 +10,8 @@ const PROTECTED_ROUTES = [
   '/perfil',
   '/estatisticas',
   '/checkout',
-  '/simulado',
+  '/revisao',
+  '/auth/reset-password',
 ]
 
 // Rotas exclusivas para usuários NÃO autenticados

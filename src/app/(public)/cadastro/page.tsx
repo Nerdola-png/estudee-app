@@ -223,7 +223,7 @@ export default function CadastroPage() {
                 <Input
                   {...register("senha")}
                   type={showSenha ? "text" : "password"}
-                  placeholder="Mínimo 8 caracteres"
+                  placeholder="Mínimo 10 caracteres, com letra e número"
                   autoComplete="new-password"
                   className="pr-11"
                 />

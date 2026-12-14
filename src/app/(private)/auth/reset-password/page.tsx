@@ -59,7 +59,7 @@ export default function ResetPasswordPage() {
                   {...register('senha')}
                   type="password"
                   autoComplete="new-password"
-                  placeholder="Mínimo 8 caracteres"
+                  placeholder="Mínimo 10 caracteres, com letra e número"
                 />
               </Field>
 
