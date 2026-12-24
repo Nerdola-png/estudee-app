@@ -14,19 +14,19 @@ export function LeftPanel() {
       <div className="relative z-10">
         <h2 className="font-bebas text-5xl leading-none tracking-wide mb-4">
           QUESTÕES REAIS,<br />
-          RANKING <em className="text-accent not-italic">REAL</em>,<br />
-          APROVAÇÃO REAL.
+          CORREÇÃO <em className="text-accent not-italic">NA HORA</em>,<br />
+          ESTUDO COM FOCO.
         </h2>
         <p className="text-muted text-sm leading-relaxed max-w-sm mb-9">
-          Estude com questões de provas já aplicadas, acumule pontos e veja seu
-          nome subir no ranking da sua cidade.
+          Estude com questões de provas já aplicadas, corrija na hora e acompanhe
+          seu desempenho por matéria.
         </p>
         <ul className="flex flex-col gap-3">
           {[
-            { icon: "🎯", text: "Filtros por banca, cargo, matéria e estado" },
-            { icon: "🔥", text: "Sequência de estudos — não deixe o fogo apagar" },
-            { icon: "🏆", text: "Ranking por cidade, estado e nacional" },
-            { icon: "📊", text: "Histórico inteligente: sem repetir o que já acertou" },
+            { icon: "🎯", text: "Filtros por banca, matéria e vestibular" },
+            { icon: "✍️", text: "Correção e comentários nas questões" },
+            { icon: "📊", text: "Desempenho por matéria" },
+            { icon: "⏱️", text: "Retome o simulado de onde parou" },
           ].map(({ icon, text }) => (
             <li key={text} className="flex items-center gap-2.5 text-sm text-muted">
               <span className="w-7 h-7 bg-accent/10 rounded-md flex items-center justify-center text-sm flex-shrink-0">
@@ -39,7 +39,7 @@ export function LeftPanel() {
       </div>
 
       <div className="relative z-10 text-xs text-border">
-        Estudee © 2025 — Versão Web
+        Estudee © 2026 — Versão Web
       </div>
     </div>
   );
