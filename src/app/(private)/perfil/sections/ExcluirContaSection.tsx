@@ -37,7 +37,7 @@ export function ExcluirContaSection({ userId }: { userId: string }) {
   };
 
   return (
-    <section className="rounded-2xl border border-red-500/30 bg-surface p-5">
+    <section className="flex flex-col justify-center rounded-2xl border border-red-500/30 bg-surface p-5">
       <p className="text-[11px] uppercase tracking-[0.18em] text-muted">Excluir conta</p>
 
       {!aberto ? (
@@ -50,7 +50,7 @@ export function ExcluirContaSection({ userId }: { userId: string }) {
             type="button"
             variant="outline"
             onClick={() => setAberto(true)}
-            className="mt-4 border-red-500/40 text-red-300 hover:border-red-500 hover:bg-red-500/10"
+            className="mt-4 border-red-500/40 text-red-500 hover:border-red-500 hover:bg-red-500/10"
           >
             Excluir minha conta
           </Button>
@@ -77,7 +77,7 @@ export function ExcluirContaSection({ userId }: { userId: string }) {
             className="h-11"
           />
           {excluirConta.isError && (
-            <p role="alert" className="text-sm text-red-400">
+            <p role="alert" className="text-sm text-red-500">
               {excluirConta.error.message}
             </p>
           )}

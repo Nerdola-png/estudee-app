@@ -1,5 +1,7 @@
 'use client';
 
+import { ShieldCheck } from 'lucide-react';
+import { Secao } from './Secao';
 import { useState } from 'react';
 import { useFormContext } from 'react-hook-form';
 import { Field } from '@/app/components/Field';
@@ -62,11 +64,7 @@ export function SegurancaSection({ emailAtual, userId }: SegurancaSectionProps) 
   };
 
   return (
-    <section className="rounded-2xl border border-border bg-surface p-5 md:p-7">
-      <h2 className="mb-1 text-xl font-semibold text-text-base">Segurança</h2>
-      <p className="mb-6 text-sm leading-6 text-muted">
-        gerencie suas credenciais de acesso e segurança da conta.
-      </p>
+    <Secao Icone={ShieldCheck} titulo="Segurança" descricao="E-mail e senha de acesso.">
 
       <div className="space-y-6">
         {/* E-mail */}
@@ -134,7 +132,7 @@ export function SegurancaSection({ emailAtual, userId }: SegurancaSectionProps) 
                       </Button>
                     </div>
                     {alterarEmail.isError && (
-                      <p className="text-sm text-red-400">
+                      <p className="text-sm text-red-500">
                         {alterarEmail.error?.message ||
                           'Falha ao alterar e-mail. Verifique os dados e tente novamente.'}
                       </p>
@@ -165,7 +163,7 @@ export function SegurancaSection({ emailAtual, userId }: SegurancaSectionProps) 
         {/* Redefinição de Senha */}
         <div className="border-t border-border pt-6">
           <Field label="Senha">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-3">
               <p className="text-sm text-muted">
                 Receba um e-mail para criar uma nova senha.
               </p>
@@ -185,13 +183,13 @@ export function SegurancaSection({ emailAtual, userId }: SegurancaSectionProps) 
             </p>
           )}
           {redefinirSenha.isError && (
-            <p className="mt-2 text-sm text-red-400">
+            <p className="mt-2 text-sm text-red-500">
               {redefinirSenha.error?.message ||
                 'Falha ao enviar e-mail. Tente novamente.'}
             </p>
           )}
         </div>
       </div>
-    </section>
+    </Secao>
   );
 }

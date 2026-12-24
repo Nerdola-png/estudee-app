@@ -7,6 +7,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { Field } from "@/app/components/Field";
+import { FOTO_MAXIMO_BYTES, FOTO_MAXIMO_MB } from "@/schema/foto";
 import { LeftPanel } from "@/app/components/LeftPanel";
 import { Input } from "@/app/components/ui/input";
 import { Button } from "@/app/components/ui/button";
@@ -44,8 +45,8 @@ export default function CadastroPage() {
   const handleAvatar = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    if (file.size > 2 * 1024 * 1024) {
-      setError("root", { message: "A foto deve ter no máximo 2MB." });
+    if (file.size > FOTO_MAXIMO_BYTES) {
+      setError("root", { message: `A foto deve ter no máximo ${FOTO_MAXIMO_MB} MB.` });
       return;
     }
     setAvatarFile(file);

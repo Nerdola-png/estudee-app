@@ -1,5 +1,6 @@
 'use client';
 
+import { TextoFormatado } from '@/app/components/TextoFormatado';
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -12,6 +13,7 @@ import {
 } from '@/hooks/use-quiz';
 import RodapeLegal from '@/app/components/RodapeLegal';
 import { AlternativaQuestao, EnunciadoQuestao } from '@/app/components/QuestaoConteudo';
+import { ReportarErro } from '@/app/components/ReportarErro';
 import { CronometroProva } from '@/app/components/CronometroProva';
 
 function formatarTempo(segundos: number) {
@@ -310,7 +312,7 @@ export default function EstudarClient({ sessaoId }: { sessaoId: string }) {
                 </span>
                 <span className="text-xs uppercase tracking-[0.18em] text-muted">Comentário</span>
               </div>
-              <p className="text-sm leading-7 text-text-base">{respostaAtual.justificativa ?? 'Sem comentário disponível.'}</p>
+              <p className="text-sm leading-7 text-text-base"><TextoFormatado texto={respostaAtual.justificativa ?? 'Sem comentário disponível.'} /></p>
             </div>
           )}
           {respostaAtual && !mostrarGabaritoAgora && (
@@ -329,6 +331,8 @@ export default function EstudarClient({ sessaoId }: { sessaoId: string }) {
               Não foi possível finalizar a sessão: {finalizarSessao.error.message}
             </p>
           )}
+
+          <ReportarErro key={questao.id} questaoId={questao.id} />
 
           <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="text-sm text-muted">

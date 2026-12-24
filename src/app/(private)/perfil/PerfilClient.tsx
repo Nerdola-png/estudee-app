@@ -3,11 +3,13 @@
 import { useState } from 'react';
 import { useForm, FormProvider } from 'react-hook-form';
 import { useRouter } from 'next/navigation';
+import { ENTRADA } from '@/app/components/entrada';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { DadosPessoaisSection } from './sections/DadosPessoaisSection';
 import { LocalizacaoSection } from './sections/LocalizacaoSection';
 import { SegurancaSection } from './sections/SegurancaSection';
 import { AvatarSection } from './sections/AvatarSection';
+import { PlanoSection } from './sections/PlanoSection';
 import { ExcluirContaSection } from './sections/ExcluirContaSection';
 import { Button } from '@/app/components/ui/button';
 import { useSalvarPerfil } from '@/hooks/use-perfil';
@@ -68,12 +70,12 @@ export function PerfilClient({ perfil, email, plano }: PerfilClientProps) {
 
   return (
     <FormProvider {...methods}>
-      <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-6">
+      <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-1 flex-col gap-4 [@media(max-height:820px)]:gap-2.5">
         {/* Mensagens de feedback */}
         {(salvarPerfil.error || formState.errors.root?.message) && (
           <div
             role="alert"
-            className="rounded-lg border border-red-500/30 bg-red-500/10 p-4 text-sm text-red-300"
+            className="rounded-lg border border-red-500/30 bg-red-500/10 p-4 text-sm text-red-500"
           >
             {salvarPerfil.error?.message ||
               formState.errors.root?.message ||
@@ -90,85 +92,35 @@ export function PerfilClient({ perfil, email, plano }: PerfilClientProps) {
           </div>
         )}
 
-        {/* Grid de seções */}
-        <div className="grid gap-6 lg:grid-cols-[minmax(0,1.3fr)_minmax(260px,0.7fr)]">
-          {/* Coluna principal */}
-          <div className="space-y-6">
-            <AvatarSection
-              avatarUrlInicial={perfil.avatar_url}
-              userId={perfil.id}
-              nomeCompleto={`${perfil.nome} ${perfil.sobrenome}`}
-            />
-
-            <DadosPessoaisSection
-              telefoneInicial={perfil.telefone ?? ''}
-              concursoAlvoInicial={perfil.concurso_alvo ?? ''}
-            />
-
-            <LocalizacaoSection
-              ufInicial={perfil.uf ?? ''}
-              municipioIbgeInicial={perfil.municipio_ibge ?? ''}
-            />
-          </div>
-
-          {/* Coluna lateral */}
-          <div className="space-y-4">
-            <SegurancaSection emailAtual={email} userId={perfil.id} />
-
-            {/* Card de conta */}
-            <section className="rounded-2xl border border-border bg-surface p-5">
-              <p className="text-[11px] uppercase tracking-[0.18em] text-muted">
-                Conta
-              </p>
-              <h2 className="mt-3 text-xl font-semibold text-text-base">
-                {perfil.nome} {perfil.sobrenome}
-              </h2>
-              <p className="mt-1 break-all text-sm text-muted">{email}</p>
-            </section>
-
-            {/* Card de plano */}
-            <section className="rounded-2xl border border-border bg-surface p-5">
-              <p className="text-[11px] uppercase tracking-[0.18em] text-muted">
-                Plano atual
-              </p>
-              <p className="mt-3 text-xl font-semibold text-text-base">
-                {plano === 'max' ? 'Max' : plano === 'premium' ? 'Premium' : 'Gratuito'}
-              </p>
-              {plano === 'gratuito' && (
-                <a
-                  href="/checkout/premium"
-                  className="mt-3 inline-block text-sm font-medium text-accent underline"
-                >
-                  Ver benefícios Premium
-                </a>
-              )}
-            </section>
-
-            <ExcluirContaSection userId={perfil.id} />
-
-            {/* Botão de salvar flutuante (mobile) */}
-            <Button
-              type="submit"
-              disabled={formState.isSubmitting || salvarPerfil.isPending}
-              className="w-full bg-accent text-bg hover:bg-accent2 lg:hidden"
-            >
-              {formState.isSubmitting || salvarPerfil.isPending
-                ? 'Salvando…'
-                : 'Salvar perfil'}
-            </Button>
-          </div>
+        <div className={`${ENTRADA} motion-safe:delay-100 grid flex-1 gap-4 md:grid-cols-2 xl:grid-cols-3 [@media(max-height:820px)]:gap-2.5`}>
+          <AvatarSection
+            avatarUrlInicial={perfil.avatar_url}
+            userId={perfil.id}
+            nomeCompleto={`${perfil.nome} ${perfil.sobrenome}`}
+          />
+          <DadosPessoaisSection
+            telefoneInicial={perfil.telefone ?? ''}
+            concursoAlvoInicial={perfil.concurso_alvo ?? ''}
+          />
+          <LocalizacaoSection
+            ufInicial={perfil.uf ?? ''}
+            municipioIbgeInicial={perfil.municipio_ibge ?? ''}
+          />
         </div>
 
-        {/* Botão de salvar (desktop) */}
-        <div className="hidden lg:block">
+        <div className={`${ENTRADA} motion-safe:delay-200 grid flex-1 gap-4 md:grid-cols-2 xl:grid-cols-3 [@media(max-height:820px)]:gap-2.5`}>
+          <PlanoSection plano={plano} />
+          <SegurancaSection emailAtual={email} userId={perfil.id} />
+          <ExcluirContaSection userId={perfil.id} />
+        </div>
+
+        <div className={`${ENTRADA} motion-safe:delay-300 flex flex-wrap items-center justify-end gap-4`}>
           <Button
             type="submit"
             disabled={formState.isSubmitting || salvarPerfil.isPending}
-            className="bg-accent text-bg hover:bg-accent2"
+            className="h-11 [@media(max-height:820px)]:h-9 min-w-60 bg-accent font-semibold text-bg hover:bg-accent2"
           >
-            {formState.isSubmitting || salvarPerfil.isPending
-              ? 'Salvando…'
-              : 'Salvar perfil'}
+            {formState.isSubmitting || salvarPerfil.isPending ? 'Salvando…' : 'Salvar perfil'}
           </Button>
         </div>
       </form>

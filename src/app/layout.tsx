@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Bebas_Neue, DM_Sans } from "next/font/google";
 import "./globals.css";
 import { Providers } from "./providers";
+import { BotaoTemaFlutuante } from "./components/BotaoTemaFlutuante";
 import { CookieAviso } from "./components/CookieAviso";
 import { SCRIPT_TEMA } from "@/lib/tema";
 
@@ -34,6 +35,7 @@ export default function RootLayout({
       </head>
       <body className="min-h-full flex flex-col">
         <Providers>{children}</Providers>
+        <BotaoTemaFlutuante />
         <CookieAviso />
       </body>
     </html>

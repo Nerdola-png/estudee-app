@@ -1,9 +1,12 @@
 'use client';
 
+import { Camera } from 'lucide-react';
+import { Secao } from './Secao';
+import { FOTO_MAXIMO_BYTES, FOTO_MAXIMO_MB } from '@/schema/foto';
 import { useState, useRef } from 'react';
 import { Field } from '@/app/components/Field';
 import { Button } from '@/app/components/ui/button';
-import { useUploadAvatar } from '@/hooks/use-perfil';
+import { useRemoverAvatar, useUploadAvatar } from '@/hooks/use-perfil';
 
 interface AvatarSectionProps {
   avatarUrlInicial: string | null;
@@ -18,9 +21,13 @@ export function AvatarSection({
 }: AvatarSectionProps) {
   const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
   const [arquivoSelecionado, setArquivoSelecionado] = useState<File | null>(null);
+  const [confirmandoRemocao, setConfirmandoRemocao] = useState(false);
+  const [aviso, setAviso] = useState('');
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const uploadAvatar = useUploadAvatar(userId);
+  const removerAvatar = useRemoverAvatar(userId);
+  const ocupado = uploadAvatar.isPending || removerAvatar.isPending;
 
   // Gerar iniciais do nome para avatar padrão
   const iniciais = nomeCompleto
@@ -33,6 +40,7 @@ export function AvatarSection({
   const handleSelecionarArquivo = (e: React.ChangeEvent<HTMLInputElement>) => {
     const arquivo = e.target.files?.[0];
     if (!arquivo) return;
+    setAviso('');
 
     // Validar tipo de arquivo (PNG, JPEG, WebP - conforme bucket do Supabase)
     const tiposPermitidos = [
@@ -41,16 +49,12 @@ export function AvatarSection({
       'image/webp',
     ];
     if (!tiposPermitidos.includes(arquivo.type)) {
-      alert(
-        'Tipo de arquivo não permitido. Use PNG, JPEG ou WebP.'
-      );
+      setAviso('Tipo de arquivo não permitido. Use PNG, JPEG ou WebP.');
       return;
     }
 
-    // Validar tamanho (2MB - limite do bucket do Supabase)
-    const tamanhoMaximo = 2 * 1024 * 1024;
-    if (arquivo.size > tamanhoMaximo) {
-      alert('Arquivo muito grande. Tamanho máximo: 2MB.');
+    if (arquivo.size > FOTO_MAXIMO_BYTES) {
+      setAviso(`Arquivo muito grande. Tamanho máximo: ${FOTO_MAXIMO_MB} MB.`);
       return;
     }
 
@@ -83,46 +87,43 @@ export function AvatarSection({
     }
   };
 
-  const handleRemoverAvatar = async () => {
-    if (!confirm('Tem certeza que deseja remover sua foto de perfil?')) {
-      return;
-    }
-
-    // Chamar hook para remover avatar (definir como null)
-    // Isso será feito através do hook useUploadAvatar que atualiza o perfil
-    // Quando passamos null ou string vazia, o hook trata internamente
+  const handleRemoverAvatar = () => {
+    setConfirmandoRemocao(false);
+    uploadAvatar.reset();
+    removerAvatar.mutate(undefined, {
+      onSettled: () => {
+        setAvatarPreview(null);
+        if (fileInputRef.current) fileInputRef.current.value = '';
+      },
+    });
   };
 
   return (
-    <section className="rounded-2xl border border-border bg-surface p-5 md:p-7">
-      <h2 className="mb-1 text-xl font-semibold text-text-base">Foto de perfil</h2>
-      <p className="mb-6 text-sm leading-6 text-muted">
-        Atualize sua foto de perfil para personalizar sua conta.
-      </p>
+    <Secao Icone={Camera} titulo="Foto de perfil" descricao="É a foto que aparece na barra lateral.">
 
-      <div className="flex flex-col items-start gap-6 sm:flex-row sm:items-center">
+      <div className="flex items-center gap-4 [@media(min-height:860px)]:flex-col [@media(min-height:860px)]:text-center">
         {/* Avatar atual/preview */}
         <div className="relative shrink-0">
           {avatarPreview ? (
             <img
               src={avatarPreview}
               alt="Preview do avatar"
-              className="h-24 w-24 rounded-full object-cover ring-2 ring-border"
+              className="h-20 w-20 [@media(min-height:860px)]:h-28 [@media(min-height:860px)]:w-28 rounded-full object-cover ring-2 ring-border"
             />
           ) : avatarUrlInicial ? (
             <img
               src={avatarUrlInicial}
               alt="Avatar atual"
-              className="h-24 w-24 rounded-full object-cover ring-2 ring-border"
+              className="h-20 w-20 [@media(min-height:860px)]:h-28 [@media(min-height:860px)]:w-28 rounded-full object-cover ring-2 ring-border"
             />
           ) : (
-            <div className="flex h-24 w-24 items-center justify-center rounded-full bg-accent text-xl font-bold text-bg ring-2 ring-border">
+            <div className="flex h-20 w-20 [@media(min-height:860px)]:h-28 [@media(min-height:860px)]:w-28 items-center justify-center rounded-full bg-accent text-xl font-bold text-bg ring-2 ring-border">
               {iniciais}
             </div>
           )}
 
           {/* Loading overlay */}
-          {uploadAvatar.isPending && (
+          {ocupado && (
             <div className="absolute inset-0 flex items-center justify-center rounded-full bg-bg/60">
               <div className="h-6 w-6 animate-spin rounded-full border-2 border-accent border-t-transparent" />
             </div>
@@ -130,7 +131,7 @@ export function AvatarSection({
         </div>
 
         {/* Botões de ação */}
-        <div className="space-y-4">
+        <div className="min-w-0 space-y-2 [@media(min-height:860px)]:flex [@media(min-height:860px)]:flex-col [@media(min-height:860px)]:items-center">
           {!arquivoSelecionado ? (
             <>
               <input
@@ -148,13 +149,14 @@ export function AvatarSection({
                 >
                   Trocar foto
                 </Button>
-                {avatarUrlInicial && (
+                {avatarUrlInicial && !confirmandoRemocao && (
                   <Button
                     type="button"
                     variant="outline"
-                    onClick={handleRemoverAvatar}
+                    onClick={() => setConfirmandoRemocao(true)}
+                    disabled={ocupado}
                   >
-                    Remover
+                    {removerAvatar.isPending ? 'Removendo…' : 'Remover'}
                   </Button>
                 )}
               </div>
@@ -183,18 +185,36 @@ export function AvatarSection({
             </>
           )}
 
+          {confirmandoRemocao && (
+            <div className="flex flex-wrap items-center gap-2">
+              <p className="text-sm text-text-base">Remover sua foto?</p>
+              <Button type="button" onClick={handleRemoverAvatar} className="bg-red-600 text-white hover:bg-red-500">
+                Sim, remover
+              </Button>
+              <Button type="button" variant="outline" onClick={() => setConfirmandoRemocao(false)}>
+                Cancelar
+              </Button>
+            </div>
+          )}
+
+          {aviso && <p role="alert" className="text-sm text-red-500">{aviso}</p>}
+
+          {removerAvatar.isError && (
+            <p role="alert" className="text-sm text-red-500">{removerAvatar.error.message}</p>
+          )}
+
           {uploadAvatar.isError && (
-            <p className="text-sm text-red-400">
+            <p className="text-sm text-red-500">
               {uploadAvatar.error?.message ||
                 'Falha ao fazer upload. Tente novamente.'}
             </p>
           )}
 
           <p className="text-xs text-muted">
-            Formatos permitidos: PNG, JPEG, WebP. Tamanho máximo: 2MB.
+            Formatos permitidos: PNG, JPEG, WebP. Tamanho máximo: {FOTO_MAXIMO_MB} MB.
           </p>
         </div>
       </div>
-    </section>
+    </Secao>
   );
 }

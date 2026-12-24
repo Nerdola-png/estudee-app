@@ -1,9 +1,11 @@
 'use client';
 
+import { TextoFormatado } from '@/app/components/TextoFormatado';
 import Link from 'next/link';
 import RodapeLegal from '@/app/components/RodapeLegal';
 import { partesOrigemQuestao } from '@/lib/origem-questao';
 import { ImagensQuestao } from '@/app/components/ImagensQuestao';
+import { ReportarErro } from '@/app/components/ReportarErro';
 import type { RevisaoSessao } from '@/schema/revisao';
 
 type RevisaoClientProps = {
@@ -80,7 +82,7 @@ export default function RevisaoClient({ sessaoId, revisao }: RevisaoClientProps)
                     <p className="mb-2 text-base font-semibold text-text-base">{questao.texto_base.titulo}</p>
                   )}
                   <p className="whitespace-pre-line text-base leading-7 text-text-base/90">
-                    {questao.texto_base.conteudo}
+                    <TextoFormatado texto={questao.texto_base.conteudo} />
                   </p>
                   {questao.texto_base.imagens.length > 0 && (
                     <div className="mt-4">
@@ -100,7 +102,7 @@ export default function RevisaoClient({ sessaoId, revisao }: RevisaoClientProps)
               )}
               <div className="mb-6 rounded-lg border border-border bg-bg/40 p-4">
                 <p className="whitespace-pre-line text-lg font-medium leading-8 text-text-base md:text-xl">
-                  {questao.enunciado}
+                  <TextoFormatado texto={questao.enunciado} />
                 </p>
               </div>
 
@@ -126,11 +128,11 @@ export default function RevisaoClient({ sessaoId, revisao }: RevisaoClientProps)
                     >
                       <span className={`mt-0.5 flex h-8 w-8 items-center justify-center rounded-full border text-sm font-bold ${
                         selected && isGabarito
-                          ? 'border-green bg-green text-bg'
+                          ? 'border-green bg-green text-surface'
                           : selected && !isGabarito
-                            ? 'border-red-500 bg-red-500 text-bg'
+                            ? 'border-red-500 bg-red-500 text-surface'
                             : isGabarito
-                              ? 'border-green bg-green text-bg'
+                              ? 'border-green bg-green text-surface'
                               : 'border-border bg-bg text-text-base'
                       }`}>
                         {alternativa.key}
@@ -138,7 +140,7 @@ export default function RevisaoClient({ sessaoId, revisao }: RevisaoClientProps)
                       <span className={`flex-1 leading-7 ${
                         selected && !isGabarito ? 'text-text-base/70' : 'text-text-base'
                       }`}>
-                        {alternativa.texto}
+                        <TextoFormatado texto={alternativa.texto} />
                       </span>
                     </div>
                   );
@@ -148,9 +150,11 @@ export default function RevisaoClient({ sessaoId, revisao }: RevisaoClientProps)
               {questao.justificativa && (
                 <div className="mt-6 rounded-lg border border-border bg-bg/50 p-4">
                   <p className="mb-2 text-xs uppercase tracking-[0.18em] text-muted">Comentário</p>
-                  <p className="text-sm leading-7 text-text-base">{questao.justificativa}</p>
+                  <p className="text-sm leading-7 text-text-base"><TextoFormatado texto={questao.justificativa} /></p>
                 </div>
               )}
+
+              <ReportarErro questaoId={questao.id} />
             </section>
           ))}
         </div>

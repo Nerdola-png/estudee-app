@@ -1,4 +1,5 @@
 import { ImagensQuestao } from '@/app/components/ImagensQuestao';
+import { TextoFormatado } from '@/app/components/TextoFormatado';
 import { partesOrigemQuestao } from '@/lib/origem-questao';
 import type { Imagem } from '@/schema/imagem';
 
@@ -26,7 +27,7 @@ export function EnunciadoQuestao({ questao }: { questao: QuestaoExibida }) {
           {questao.texto_base.titulo && (
             <p className="mb-2 text-base font-semibold text-text-base">{questao.texto_base.titulo}</p>
           )}
-          <p className="whitespace-pre-line text-base leading-7 text-text-base/90">{questao.texto_base.conteudo}</p>
+          <p className="whitespace-pre-line text-base leading-7 text-text-base/90"><TextoFormatado texto={questao.texto_base.conteudo} /></p>
           {questao.texto_base.imagens.length > 0 && (
             <div className="mt-4">
               <ImagensQuestao imagens={questao.texto_base.imagens} />
@@ -40,7 +41,7 @@ export function EnunciadoQuestao({ questao }: { questao: QuestaoExibida }) {
       <div className="mb-6 rounded-lg border border-border bg-bg/40 p-4">
         <p className="whitespace-pre-line text-lg font-medium leading-8 text-text-base md:text-xl">
           {origem && `(${origem}) `}
-          {questao.enunciado}
+          <TextoFormatado texto={questao.enunciado} />
         </p>
       </div>
 
@@ -50,8 +51,8 @@ export function EnunciadoQuestao({ questao }: { questao: QuestaoExibida }) {
 }
 
 const ESTILOS = {
-  correta: { caixa: 'border-green bg-green/10 text-text-base', letra: 'border-green bg-green text-bg' },
-  errada: { caixa: 'border-red-500/60 bg-red-500/10 text-text-base', letra: 'border-red-500 bg-red-500 text-bg' },
+  correta: { caixa: 'border-green bg-green/10 text-text-base', letra: 'border-green bg-green text-surface' },
+  errada: { caixa: 'border-red-500/60 bg-red-500/10 text-text-base', letra: 'border-red-500 bg-red-500 text-surface' },
   marcada: { caixa: 'border-accent bg-accent/10 text-text-base', letra: 'border-accent bg-accent text-bg' },
   neutra: {
     caixa: 'border-border bg-bg/40 text-muted hover:border-muted hover:text-text-base',
@@ -82,7 +83,7 @@ export function AlternativaQuestao({
       <span className={`mt-0.5 flex h-8 w-8 items-center justify-center rounded-full border text-sm font-bold ${ESTILOS[estado].letra}`}>
         {letra}
       </span>
-      <span className="flex-1 leading-7">{texto}</span>
+      <span className="flex-1 leading-7"><TextoFormatado texto={texto} /></span>
     </button>
   );
 }

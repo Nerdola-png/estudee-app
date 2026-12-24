@@ -1,4 +1,3 @@
-import Link from 'next/link';
 
 export default function PremiumCheckoutPage() {
   return (
@@ -9,9 +8,6 @@ export default function PremiumCheckoutPage() {
             <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.2em] text-accent">Plano</p>
             <h1 className="font-bebas text-4xl tracking-[0.08em] text-text-base md:text-5xl">Premium e Max</h1>
           </div>
-          <Link href="/dashboard" className="w-fit rounded-lg border border-border px-3 py-2 text-sm font-medium text-muted transition-colors hover:border-muted hover:text-text-base">
-            Voltar ao painel
-          </Link>
         </header>
 
         <section className="grid gap-6 lg:grid-cols-[1fr_0.8fr]">

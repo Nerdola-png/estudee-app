@@ -14,10 +14,12 @@ function normalizarTexto(valor: string | null) {
 }
 
 // Em provas que não são de concurso, mostra o tipo da prova no lugar do cargo.
+// No banco, o cargo dos exames nacionais já leva o nome do exame ("OAB", "ENEM",
+// "Exame Nacional da Magistratura"); "Advogado" sozinho é cargo de concurso.
 // Para incluir novas regras, basta acrescentar uma linha abaixo.
 const TIPOS_DE_PROVA: { rotulo: string; padrao: RegExp }[] = [
   { rotulo: 'ENEM', padrao: /\benem\b/ },
-  { rotulo: 'OAB', padrao: /\boab\b|^advogad[oa]$/ },
+  { rotulo: 'OAB', padrao: /\boab\b/ },
   { rotulo: 'Vestibular', padrao: /vestibular|universitari/ },
 ];
 

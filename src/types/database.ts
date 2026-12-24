@@ -37,6 +37,20 @@ export type Database = {
                   Relationships: [
                     
                   ]
+                },"reportes_questao": {
+                  Row: {
+                    "criado_em": string,"descricao": string,"id": string,"motivo": string,"questao_id": string,"resolvido_em": string | null,"resolvido_por": string | null,"status": string,"user_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "criado_em"?: string,"descricao"?: string,"id"?: string,"motivo": string,"questao_id": string,"resolvido_em"?: string | null,"resolvido_por"?: string | null,"status"?: string,"user_id"?: string | null
+                  }
+                  Update: {
+                    "criado_em"?: string,"descricao"?: string,"id"?: string,"motivo"?: string,"questao_id"?: string,"resolvido_em"?: string | null,"resolvido_por"?: string | null,"status"?: string,"user_id"?: string | null
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"presenca_usuarios": {
                   Row: {
                     "user_id": string,"visto_em": string
@@ -137,14 +151,14 @@ export type Database = {
                   ]
                 },"profiles": {
                   Row: {
-                    "avatar_url": string | null,"cidade": string,"concurso_alvo": string | null,"created_at": string,"estado": string,"id": string,"municipio_ibge": string | null,"nickname": string | null,"nome": string,"plano": string,"pontuacao": number,"ranking_opt_in": boolean,"sobrenome": string,"streak_dias": number,"streak_ultima_data": string | null,"telefone": string | null,"uf": string | null
+                    "avatar_url": string | null,"cidade": string,"concurso_alvo": string | null,"created_at": string,"estado": string,"id": string,"municipio_ibge": string | null,"nickname": string | null,"nome": string,"pontuacao": number,"ranking_opt_in": boolean,"sobrenome": string,"streak_dias": number,"streak_ultima_data": string | null,"telefone": string | null,"uf": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "avatar_url"?: string | null,"cidade": string,"concurso_alvo"?: string | null,"created_at"?: string,"estado": string,"id": string,"municipio_ibge"?: string | null,"nickname"?: string | null,"nome": string,"plano"?: string,"pontuacao"?: number,"ranking_opt_in"?: boolean,"sobrenome": string,"streak_dias"?: number,"streak_ultima_data"?: string | null,"telefone"?: string | null,"uf"?: string | null
+                    "avatar_url"?: string | null,"cidade": string,"concurso_alvo"?: string | null,"created_at"?: string,"estado": string,"id": string,"municipio_ibge"?: string | null,"nickname"?: string | null,"nome": string,"pontuacao"?: number,"ranking_opt_in"?: boolean,"sobrenome": string,"streak_dias"?: number,"streak_ultima_data"?: string | null,"telefone"?: string | null,"uf"?: string | null
                   }
                   Update: {
-                    "avatar_url"?: string | null,"cidade"?: string,"concurso_alvo"?: string | null,"created_at"?: string,"estado"?: string,"id"?: string,"municipio_ibge"?: string | null,"nickname"?: string | null,"nome"?: string,"plano"?: string,"pontuacao"?: number,"ranking_opt_in"?: boolean,"sobrenome"?: string,"streak_dias"?: number,"streak_ultima_data"?: string | null,"telefone"?: string | null,"uf"?: string | null
+                    "avatar_url"?: string | null,"cidade"?: string,"concurso_alvo"?: string | null,"created_at"?: string,"estado"?: string,"id"?: string,"municipio_ibge"?: string | null,"nickname"?: string | null,"nome"?: string,"pontuacao"?: number,"ranking_opt_in"?: boolean,"sobrenome"?: string,"streak_dias"?: number,"streak_ultima_data"?: string | null,"telefone"?: string | null,"uf"?: string | null
                   }
                   Relationships: [
                     
@@ -296,6 +310,9 @@ isOneToOne: false
             "abandonar_sessoes_inativas":
 { Args: Record<PropertyKey, never>; Returns: number
                            },
+"admin_definir_materia":
+{ Args: { "p_materia_id": number,"p_questao_id": string }; Returns: undefined
+                           },
 "admin_definir_questao_ativa":
 { Args: { "p_ativo": boolean,"p_questao_id": string }; Returns: boolean
                            },
@@ -310,6 +327,27 @@ isOneToOne: false
                            },
 "registrar_presenca":
 { Args: Record<PropertyKey, never>; Returns: undefined
+                           },
+"admin_buscar_questoes":
+{ Args: { "p_numero"?: number,"p_prova_id"?: string,"p_sem_comentario"?: boolean,"p_texto"?: string }; Returns: Json
+                           },
+"admin_editar_texto":
+{ Args: { "p_alternativas": Json,"p_enunciado": string,"p_questao_id": string }; Returns: undefined
+                           },
+"admin_listar_provas":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"admin_listar_reportes":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"admin_resolver_reporte":
+{ Args: { "p_reporte_id": string }; Returns: undefined
+                           },
+"admin_salvar_comentario":
+{ Args: { "p_comentario": string,"p_questao_id": string }; Returns: undefined
+                           },
+"reportar_erro":
+{ Args: { "p_descricao"?: string,"p_motivo": string,"p_questao_id": string }; Returns: undefined
                            },
 "calcular_pontos":
 { Args: { "p_acertou": boolean,"p_formula_versao"?: number,"p_peso_dificuldade": number,"p_sequencia": number,"p_t_ref_segundos": number,"p_tempo_ms": number }; Returns: {
@@ -326,7 +364,7 @@ isOneToOne: false
 { Args: { "p_prova_id": string }; Returns: Json
                            },
 "iniciar_sessao":
-{ Args: { "p_banca_ids"?: (number)[],"p_materia_ids"?: (number)[],"p_mostrar_gabarito_agora"?: boolean,"p_total_questoes": number,"p_vestibulares"?: (string)[] }; Returns: Json
+{ Args: { "p_banca_ids"?: (number)[],"p_cargos"?: (string)[],"p_materia_ids"?: (number)[],"p_mostrar_gabarito_agora"?: boolean,"p_total_questoes": number,"p_vestibulares"?: (string)[] }; Returns: Json
                            },
 "excluir_minha_conta":
 { Args: Record<PropertyKey, never>; Returns: undefined
@@ -335,6 +373,9 @@ isOneToOne: false
 { Args: { p_evento: string; p_user_id?: string }; Returns: undefined
                            },
 "listar_provas_completas":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"listar_corporacoes":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
 "listar_vestibulares":
