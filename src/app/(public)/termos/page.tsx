@@ -28,7 +28,7 @@ export default function TermosPage() {
           </section>
           <section>
             <h2 className="text-lg font-semibold text-text-base">4. Planos e pagamentos</h2>
-            <p>O Premium é contratado por Pix manual, combinado fora do aplicativo e confirmado pela equipe. O acesso é ativado manualmente no banco de dados após a confirmação do pagamento; nenhuma tela do client concede o plano. Valores, prazo de acesso, cancelamento e reembolso devem ser informados e aceitos antes do pagamento.</p>
+            <p>Os planos são Gratuito, Premium e Max, com limites de questões respondidas por semana (a semana começa na segunda-feira, no horário de Brasília) e de questões por simulado, informados na página inicial e na tela de montagem do simulado. A prova completa (simulado com todas as questões de uma prova e cronômetro) é exclusiva dos planos pagos e não consome o limite semanal. Os planos pagos (Premium e Max) são contratados por Pix manual, combinado fora do aplicativo e confirmado pela equipe. O acesso é ativado manualmente no banco de dados após a confirmação do pagamento; nenhuma tela do client concede o plano. Valores, prazo de acesso, cancelamento e reembolso devem ser informados e aceitos antes do pagamento.</p>
           </section>
           <section>
             <h2 className="text-lg font-semibold text-text-base">5. Conteúdo</h2>

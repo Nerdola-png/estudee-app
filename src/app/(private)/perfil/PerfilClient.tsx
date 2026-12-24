@@ -132,9 +132,9 @@ export function PerfilClient({ perfil, email, plano }: PerfilClientProps) {
                 Plano atual
               </p>
               <p className="mt-3 text-xl font-semibold text-text-base">
-                {plano === 'premium' ? 'Premium' : 'Gratuito'}
+                {plano === 'max' ? 'Max' : plano === 'premium' ? 'Premium' : 'Gratuito'}
               </p>
-              {plano !== 'premium' && (
+              {plano === 'gratuito' && (
                 <a
                   href="/checkout/premium"
                   className="mt-3 inline-block text-sm font-medium text-accent underline"

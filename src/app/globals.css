@@ -5,15 +5,16 @@
 
 @theme inline {
   /* Cores do projeto */
-  --color-bg: #0A0C10;
-  --color-surface: #12151C;
-  --color-surface2: #1A1E28;
-  --color-accent: #F5C542;
-  --color-accent2: #E8A020;
-  --color-text-base: #F0EDE4;
-  --color-muted: #8A8D99;
-  --color-border: #2A2E3A;
-  --color-green: #3FC87A;
+  /* Os valores vivem em --tema-* (escuro por padrão; claro em html[data-tema="claro"]) */
+  --color-bg: var(--tema-bg);
+  --color-surface: var(--tema-surface);
+  --color-surface2: var(--tema-surface2);
+  --color-accent: var(--tema-accent);
+  --color-accent2: var(--tema-accent2);
+  --color-text-base: var(--tema-text-base);
+  --color-muted: var(--tema-muted);
+  --color-border: var(--tema-border);
+  --color-green: var(--tema-green);
 
   /* Tipografia carregada e hospedada pelo Next.js */
   --font-bebas: var(--font-bebas-neue);
@@ -54,6 +55,56 @@
   --radius-2xl: calc(var(--radius) * 1.8);
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+/* Paleta do app. Escuro é o padrão; o claro troca só estes valores. */
+:root {
+  --tema-bg: #0A0C10;
+  --tema-surface: #12151C;
+  --tema-surface2: #1A1E28;
+  --tema-accent: #F5C542;
+  --tema-accent2: #E8A020;
+  --tema-text-base: #F0EDE4;
+  --tema-muted: #8A8D99;
+  --tema-border: #2A2E3A;
+  --tema-green: #3FC87A;
+  color-scheme: dark;
+}
+
+/* No claro o amarelo vira um âmbar mais fechado, para o texto amarelo continuar legível sobre fundo claro. */
+html[data-tema="claro"] {
+  --tema-bg: #FAF8F3;
+  --tema-surface: #FFFFFF;
+  --tema-surface2: #F2EEE4;
+  --tema-accent: #A66F00;
+  --tema-accent2: #8A5B00;
+  --tema-text-base: #1B1D24;
+  --tema-muted: #5D6170;
+  --tema-border: #E2DDD0;
+  --tema-green: #1B8A4F;
+  color-scheme: light;
+}
+
+/* Animações leves da página inicial */
+@theme {
+  --animate-flutuar: flutuar 6s ease-in-out infinite;
+  --animate-brilho: brilho 4s ease-in-out infinite;
+  --animate-crescer: crescer 1.6s ease-in-out infinite alternate;
+
+  @keyframes flutuar {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+  }
+
+  @keyframes brilho {
+    0%, 100% { opacity: 0.5; }
+    50% { opacity: 1; }
+  }
+
+  @keyframes crescer {
+    from { transform: scaleY(0.6); }
+    to { transform: scaleY(1); }
+  }
 }
 
 *, *::before, *::after { box-sizing: border-box; }

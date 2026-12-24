@@ -7,6 +7,8 @@ import { createClient } from '@/lib/supabase/server';
 const resultadoSchema = z.object({
   sessao_id: z.string().uuid(),
   status: z.literal('finalizado'),
+  modo: z.string().default('simulado'),
+  questoes_fora_do_tempo: z.number().int().default(0),
   total_questoes: z.number().int(),
   questoes_respondidas: z.number().int(),
   acertos: z.number().int(),
@@ -101,6 +103,12 @@ export default async function ResultadoPage({
             Voltar ao painel
           </Link>
         </header>
+
+        {resultado.modo === 'prova_completa' && resultado.questoes_fora_do_tempo > 0 && (
+          <p className="mb-4 rounded-lg border border-accent/30 bg-accent/10 p-3 text-sm text-accent">
+            {resultado.questoes_fora_do_tempo} {resultado.questoes_fora_do_tempo === 1 ? 'resposta foi dada' : 'respostas foram dadas'} depois do tempo previsto da prova.
+          </p>
+        )}
 
         <section className="mb-8 grid gap-4 sm:grid-cols-2">
           <div className="rounded-xl border border-border bg-surface p-5">

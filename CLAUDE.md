@@ -23,12 +23,15 @@ Diferenciais: pontuação variável (dificuldade, tempo, sequência de acertos),
 
 **Planos** (valores e limites vivem no banco, em `planos_config`, nunca no código):
 
-| | Gratuito | Premium |
-|---|---|---|
-| Tamanhos de simulado | 10, 20, 30, 40 | 10 a 40, mais 50, 60, 70, 80, 90, 100 |
-| Pontos acumulam | sim | sim |
-| Ver a lista do ranking (nacional, UF, município) | não | sim |
-| Ver a própria posição (limitada) | sim | sim |
+| | Gratuito | Premium | Max |
+|---|---|---|---|
+| Questões respondidas por semana | 40 | 250 | sem limite |
+| Máximo por simulado | 40 | 100 | 200 |
+| Pontos acumulam | sim | sim | sim |
+| Ver a lista do ranking (nacional, UF, município) | não | sim | sim |
+| Ver a própria posição (limitada) | sim | sim | sim |
+
+**Cota semanal:** a semana vai de segunda 00:00 a domingo 23:59 em America/Sao_Paulo e só conta questão **respondida** (revisar de novo também conta; questão apenas exibida não). Simulado vai de 5 questões até o menor entre o que sobra da semana e o máximo do plano. iniciar_sessao valida o tamanho e esponder_questao bloqueia nova resposta quando a cota acabou (erro 53400); obter_cota_semanal() alimenta o widget do dashboard e a tela de filtros. Limites vivem em planos_config (limite_semanal, nulo = sem limite; max_por_simulado); 	amanhos_permitidos ficou sem uso. O Premium só é mencionado ao usuário quando a cota acaba. Prova completa (planejada) não consumirá a cota.
 
 Premium vende **recursos adicionais da plataforma**, nunca "acesso a um banco de questões exclusivo" (direitos autorais). Vale para landing, checkout e qualquer texto de UI.
 
@@ -47,7 +50,7 @@ Lacunas do schema para esse foco: `carreiras` e `cargos` só têm `nome` e `slug
 
 - `/estudar` **é** a tela do simulado (não existe `/simulado`).
 - Sem `?sessao=`, `/estudar` retoma a sessão em andamento (`obter_sessao_em_andamento`) ou orienta a criar uma nova.
-- Rotas privadas: `/dashboard`, `/estudar`, `/filtros`, `/resultado`, `/perfil`, `/estatisticas`, `/checkout/premium`, `/auth/reset-password`.
+- Rotas privadas: `/dashboard`, `/estudar`, `/filtros`, `/resultado`, `/perfil`, `/estatisticas`, `/checkout/premium`, `/auth/reset-password`, `/criadores` (só administradores).
 - Rotas públicas: `/`, `/login`, `/cadastro`, `/termos`, `/privacidade`.
 
 ## 4. Pontuação (versão 1)
@@ -77,11 +80,11 @@ Regras:
 1. **Correção no servidor.** Gabarito e comentário só saem pela RPC `responder_questao`, depois de o usuário responder. `questoes.gabarito` e `justificativa` não têm grant de leitura.
 2. **Pontos, sessões, assinaturas e ranking não são lidos direto pelo client.** Tudo passa por RPC `SECURITY DEFINER` com `set search_path = ''`, validação de `auth.uid()`, `REVOKE` de `public`/`anon` e `GRANT` explícito.
 3. **Plano vem de `plano_atual_usuario()`** (tabela `assinaturas`, status e `periodo_fim`). `profiles.plano` é legado: não ler, não editar, não autorizar nada com ele.
-4. **Ranking e limites de plano são bloqueados no banco**, não só na UI (tamanho do simulado validado em `iniciar_sessao` contra `planos_config`).
+4. **Ranking e limites de plano são bloqueados no banco**, não só na UI (tamanho do simulado validado em `iniciar_sessao` e `responder_questao` contra `planos_config`).
 5. **Ranking exige opt-in explícito** (`ranking_opt_in`, com nickname, UF e município preenchidos). Exibir apenas nickname e pontuação.
 6. **Service role** só em servidor ou scripts locais (`.env.local`). Nunca no browser, nunca com prefixo `NEXT_PUBLIC_`. No client, só a anon key.
 7. **Tabelas novas:** RLS ligado e grants explícitos desde a migration (`auto_expose_new_tables = false` já está no `config.toml`).
-8. **Premium é Pix manual, fora do app.** A equipe confirma o pagamento e ativa com `npm run pix:ativar -- <user_id> <dias> <operador_id>` (RPC `registrar_assinatura_pix_manual`, só `service_role`). O client nunca ativa Premium nem informa comprovante, valor ou status.
+8. **Premium é Pix manual, fora do app.** A equipe confirma o pagamento e ativa com `npm run pix:ativar -- <user_id> <dias> <operador_id> [premium|max]` (RPC `registrar_assinatura_pix_manual`, só `service_role`). O client nunca ativa Premium nem informa comprovante, valor ou status.
 9. **Não integrar** Stripe, checkout automático ou webhook nesta fase. Antes de cobrar, definir e publicar: chave Pix, valor, prazo, cancelamento, reembolso e canal de atendimento **(em aberto)**.
 10. Data fetching em Server Components quando fizer sentido; mutações via RPC ou Server Actions; hooks do TanStack Query em `src/hooks/`.
 
@@ -113,6 +116,16 @@ Regra: nunca guardar total agregado fora de `ranking_pontos`; estatísticas deri
 **LOGS, EXCLUSÃO DE CONTA E SIMULADOS PARADOS (11/12):** `excluir_minha_conta()` (authenticated) apaga `auth.users` e o resto sai por CASCADE; o app confirma a senha e apaga o avatar do Storage antes (`useExcluirConta`, seção Excluir conta do perfil). `logs_acesso` (service_role apenas, sem FK para o usuário) guarda cadastro, login e exclusao_conta com IP e user-agent lidos de `request.headers` pelas funções `registrar_log_acesso` (client) e `inserir_log_acesso` (interna); **retenção de 6 meses** (Marco Civil art. 15; confirmar com advogado, antes se falava em 5 anos), limpeza diária por pg_cron (`limpar_logs_acesso`). `concluir_sessoes_inativas()` roda de hora em hora (pg_cron) e conclui simulados com mais de 48 h sem atividade: com resposta vira `finalizado` (em branco = sem resposta, marca `filtros.concluida_automaticamente`), sem nenhuma vira `abandonado`. `abandonar_sessoes_inativas()` (30 dias) ficou obsoleta. Início de simulado não é logado.
 
 **ENDURECIMENTO DE SEGURANÇA (11/12):** `handle_new_user()` não é mais executável por anon/authenticated (gatilho segue funcionando). Senhas novas exigem 10+ caracteres com letra e número (cadastro e redefinição; login aceita as antigas). `next.config.ts` envia CSP, X-Frame-Options DENY, nosniff, Referrer-Policy, Permissions-Policy e HSTS; a CSP libera só o próprio site, o Supabase e a API de municípios do IBGE, então **qualquer serviço externo novo (analytics, CAPTCHA, fontes, vídeo) precisa entrar na CSP**. `registrar_log_acesso` grava no máximo 20 logins por usuário por hora; `questoes_set_updated_at` tem `search_path` fixo; o middleware protege também `/revisao` e `/auth/reset-password` (os dois fluxos de redefinição passam por `/auth/callback`). Pendente no painel do Supabase: confirmação de e-mail obrigatória e URLs de redirecionamento só de produção, proteção contra senhas vazadas, CAPTCHA e limites de taxa de Auth.
+
+**PROVA COMPLETA (23/12):** migration `20261223110000_prova_completa` (aplicada). Só planos pagos. `listar_provas_completas()` devolve as provas com `provas.duracao_minutos` preenchida **e** todas as questões previstas ativas (`total_questoes` = ativas); `iniciar_prova_completa(prova_id)` monta a sessão (`modo = 'prova_completa'`, `prova_id`, `prazo_fim` = início + duração, questões fixas por `numero`, sem sorteio, gabarito só no final). Fora da cota semanal (`obter_cota_semanal`, `iniciar_sessao` e `responder_questao` ignoram esse modo). Cronômetro regressivo no cliente ancorado no relógio do servidor (`carregar_sessao` devolve `agora_servidor`); ao zerar só mostra um aviso amarelo com OK e o simulado segue; respostas após o prazo ficam com `sessao_questoes.fora_do_tempo` e o resultado avisa quantas. Sem pausa; a regra de 48 h continua; `finalizar_sessao` ainda exige todas as questões respondidas. **Durações (23/12):** vêm dos cadernos e editais pelo agente (`agentes/agente_downloads/duracao.py`, local, grava em `provas.duracao_minutos` só com `--gravar` e revisão do CSV). **Questões compartilhadas (23/12):** questões idênticas em vários cargos existem uma vez em `questoes` (hash único) e ficam presas à primeira prova; a tabela `prova_questoes` (migration `20261223120000`, só `service_role` e funções `SECURITY DEFINER`) liga cada prova a todas as suas questões, e `listar_provas_completas`/`iniciar_prova_completa` leem dela. Agentes novos devem gravar o vínculo ao inserir. Das 138 provas, 132 têm todas as questões ativas. **Decisão (24/12):** a duração é o tempo total oficial, mesmo quando inclui discursiva ou redação (CEBRASPE, MPU, FUNDATEC 1092); serve de referência e a tela avisa isso. As 138 provas aparecem na lista. No Vestibular UnB 2026 – Conhecimentos II, os 300 min são do bloco inteiro do 1º dia. **Extrator (24/12):** corrigido em agente_questoes (alternativa E no rodapé, item tipo C do CEBRASPE, enunciado vazio, comando do grupo no texto-base, fonte Symbol). Fórmula que o PDF não permite ler vira recorte do caderno em `imagens` (flag `formula_em_imagem`); a varredura dos 164 cadernos corrigiu 72 questões no banco (backups em `agente_questoes/saida/backup_*_20261224.json`). Em 24/12 o comando de 2.418 questões do CEBRASPE foi juntado ao texto-base (o app não exibe `meta.comando`). Faltam as de revisão (CEBRASPE e MPU, cujo tempo inclui a discursiva) e as sem dado (UFV PASES, OAB, FUNDATEC 1012 e 930). Os analistas da Polícia Penal RS (FUNDATEC 1092) têm 300 min que provavelmente incluem a discursiva. A landing tem a seção `#prova-completa` (`ProvaCompletaDemo`, cronômetro de exemplo), sem prometer ranking nem preço.
+
+**PAINEL DE CRIADORES (24/12):** rota `/criadores`, migration `20261224100000_painel_criadores` (aplicada). Administradores ficam em `administradores` (sem acesso pelo app; incluir ou remover só por SQL/service_role). RPCs `eh_administrador`, `admin_obter_resumo`, `admin_obter_questao` (por `codigo`, com gabarito; não cria sessão nem consome cota) e `admin_definir_questao_ativa` (registra quem alterou em `meta.alterada_no_painel`); todas recusam quem não é administrador (`42501`), e é a exceção à regra 1 da seção 5. "Online agora" = `presenca_usuarios` atualizada a cada minuto por `registrar_presenca()` (`SinalPresenca`, rotas privadas). A questão é exibida pelos mesmos componentes do simulado (`QuestaoConteudo.tsx`). Teste: `supabase/tests/painel_criadores.sql`.
+
+**COMENTÁRIOS AUSENTES (visto em 24/12):** 7.245 das 7.968 questões ativas não têm `justificativa`, apesar da regra da seção 11 e da promessa de comentário em cada questão. Resolver antes de abrir para usuários reais.
+
+**COTA SEMANAL E PLANO MAX (23/12):** migration `20261223100000_cota_semanal` (já aplicada em produção). Planos `gratuito` (40/semana), `premium` (250) e `max` (sem limite, até 200 por simulado); `registrar_assinatura_pix_manual` ganhou `p_plano` (a de 3 parâmetros foi removida: nada de sobrecarga). UI: `SeletorQuantidade` (atalhos 10/20/30/40/60/100, campo livre, "usar o que sobra"), `CotaSemanalCard` (dashboard e filtros) e `useCotaSemanal`. Não há preço definido: nenhum texto traz valores. A prova completa (fora da cota) e sua seção na landing estão prontas (ver acima).
+
+**LANDING, TEMA E COOKIES (23/12):** a página inicial tem animações leves (`Reveal`, flutuar, brilho; tudo parado com "reduzir movimento"), faixa de categorias, três vantagens e ilustrações SVG próprias (`Ilustracoes.tsx`). O site tem tema claro e escuro: as cores vivem em `--tema-*` no `globals.css` (escuro padrão; `html[data-tema="claro"]` troca os valores, com o amarelo virando âmbar), a escolha fica no cookie `estudee-tema` (claro, escuro ou auto) aplicado por um script no `<head>` antes da pintura, e o `ThemeToggle` troca. O `CookieAviso` é informativo porque só usamos cookies essenciais (sessão Supabase, tema e a própria escolha); **ao incluir análise ou publicidade, trocar por consentimento com Aceitar/Recusar por categoria** e atualizar a seção Cookies de `/privacidade`. **O banco não tem questões de ENEM nem de concursos bancários, militares ou CFC:** não anunciar. Cobertura real (questões ativas por `foco`): concurso 7.636 (carreiras Jurídica, Judiciária e Policial), vestibular 149 (UnB e UFV), OAB 80 e ENAM 80; a faixa da landing mostra "OAB" e "Exames Nacionais" (hoje só o ENAM).
 
 **FILTRO DE VESTIBULAR (10/12):** `cargos.instituicao` guarda a sigla da universidade, preenchida por gatilho em cargos chamados "Vestibular <SIGLA> ...". `listar_vestibulares()` devolve as siglas com questões ativas, `iniciar_sessao` aceita `p_vestibulares` e as telas identificam a questão como "Vestibular <SIGLA>". Provas com estado "Nacional" não mostram estado.
 
@@ -191,7 +204,7 @@ Regras para o agente e para o app:
 - `npx supabase db query --file supabase/tests/scoring_and_access.sql` — testes SQL de pontuação e grants
 - `npx supabase db query --file supabase/tests/responder_questao_scoring.sql` — testes SQL de `responder_questao` (pontuação no servidor, idempotência, anti-farm, preferência de gabarito, revisão e grants)
 - `npm run seed -- <arquivo.csv>` — importar questões
-- `npm run pix:ativar -- <user_id> <dias> <operador_id>` — ativar Premium após confirmar o Pix
+- `npm run pix:ativar -- <user_id> <dias> <operador_id> [premium|max]` — ativar plano pago após confirmar o Pix (padrão: premium)
 
 ## 13. Fluxo de trabalho
 

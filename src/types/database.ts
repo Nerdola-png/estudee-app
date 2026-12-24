@@ -23,7 +23,35 @@ export type Database = {
           }
         },"public": {
           Tables: {
-            "assinaturas": {
+            "administradores": {
+                  Row: {
+                    "criado_em": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "criado_em"?: string,"user_id": string
+                  }
+                  Update: {
+                    "criado_em"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"presenca_usuarios": {
+                  Row: {
+                    "user_id": string,"visto_em": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "user_id": string,"visto_em"?: string
+                  }
+                  Update: {
+                    "user_id"?: string,"visto_em"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"assinaturas": {
                   Row: {
                     "ativado_por": string | null,"atualizado_em": string,"cancelar_no_fim": boolean,"id": string,"inicio": string,"origem": string,"periodo_fim": string | null,"plano": string,"status": string,"user_id": string
                   }
@@ -95,14 +123,14 @@ export type Database = {
                   ]
                 },"planos_config": {
                   Row: {
-                    "plano": string,"ranking_visivel": boolean,"tamanhos_permitidos": (number)[]
+                    "limite_semanal": number | null,"max_por_simulado": number,"plano": string,"ranking_visivel": boolean,"tamanhos_permitidos": (number)[]
                   }
                   ComputedFields: never
                   Insert: {
-                    "plano": string,"ranking_visivel": boolean,"tamanhos_permitidos": (number)[]
+                    "limite_semanal"?: number | null,"max_por_simulado"?: number,"plano": string,"ranking_visivel": boolean,"tamanhos_permitidos": (number)[]
                   }
                   Update: {
-                    "plano"?: string,"ranking_visivel"?: boolean,"tamanhos_permitidos"?: (number)[]
+                    "limite_semanal"?: number | null,"max_por_simulado"?: number,"plano"?: string,"ranking_visivel"?: boolean,"tamanhos_permitidos"?: (number)[]
                   }
                   Relationships: [
                     
@@ -207,14 +235,14 @@ isOneToOne: false
                   ]
                 },"sessao_questoes": {
                   Row: {
-                    "bonus_tempo": number,"correta": boolean | null,"exibida_em": string | null,"formula_versao": number,"marcada_revisao": boolean,"mult_sequencia": number,"ordem": number,"pontos": number,"pontos_base": number,"pontua_ranking": boolean,"questao_id": string,"respondida_at": string | null,"respondida_em": string | null,"resposta": string | null,"sequencia": number,"sessao_id": string,"tempo_ativo_segundos": number,"tempo_servidor_ms": number | null,"tempo_valido": boolean
+                    "bonus_tempo": number,"correta": boolean | null,"exibida_em": string | null,"fora_do_tempo": boolean,"formula_versao": number,"marcada_revisao": boolean,"mult_sequencia": number,"ordem": number,"pontos": number,"pontos_base": number,"pontua_ranking": boolean,"questao_id": string,"respondida_at": string | null,"respondida_em": string | null,"resposta": string | null,"sequencia": number,"sessao_id": string,"tempo_ativo_segundos": number,"tempo_servidor_ms": number | null,"tempo_valido": boolean
                   }
                   ComputedFields: never
                   Insert: {
-                    "bonus_tempo"?: number,"correta"?: boolean | null,"exibida_em"?: string | null,"formula_versao"?: number,"marcada_revisao"?: boolean,"mult_sequencia"?: number,"ordem": number,"pontos"?: number,"pontos_base"?: number,"pontua_ranking"?: boolean,"questao_id": string,"respondida_at"?: string | null,"respondida_em"?: string | null,"resposta"?: string | null,"sequencia"?: number,"sessao_id": string,"tempo_ativo_segundos"?: number,"tempo_servidor_ms"?: number | null,"tempo_valido"?: boolean
+                    "bonus_tempo"?: number,"correta"?: boolean | null,"exibida_em"?: string | null,"fora_do_tempo"?: boolean,"formula_versao"?: number,"marcada_revisao"?: boolean,"mult_sequencia"?: number,"ordem": number,"pontos"?: number,"pontos_base"?: number,"pontua_ranking"?: boolean,"questao_id": string,"respondida_at"?: string | null,"respondida_em"?: string | null,"resposta"?: string | null,"sequencia"?: number,"sessao_id": string,"tempo_ativo_segundos"?: number,"tempo_servidor_ms"?: number | null,"tempo_valido"?: boolean
                   }
                   Update: {
-                    "bonus_tempo"?: number,"correta"?: boolean | null,"exibida_em"?: string | null,"formula_versao"?: number,"marcada_revisao"?: boolean,"mult_sequencia"?: number,"ordem"?: number,"pontos"?: number,"pontos_base"?: number,"pontua_ranking"?: boolean,"questao_id"?: string,"respondida_at"?: string | null,"respondida_em"?: string | null,"resposta"?: string | null,"sequencia"?: number,"sessao_id"?: string,"tempo_ativo_segundos"?: number,"tempo_servidor_ms"?: number | null,"tempo_valido"?: boolean
+                    "bonus_tempo"?: number,"correta"?: boolean | null,"exibida_em"?: string | null,"fora_do_tempo"?: boolean,"formula_versao"?: number,"marcada_revisao"?: boolean,"mult_sequencia"?: number,"ordem"?: number,"pontos"?: number,"pontos_base"?: number,"pontua_ranking"?: boolean,"questao_id"?: string,"respondida_at"?: string | null,"respondida_em"?: string | null,"resposta"?: string | null,"sequencia"?: number,"sessao_id"?: string,"tempo_ativo_segundos"?: number,"tempo_servidor_ms"?: number | null,"tempo_valido"?: boolean
                   }
                   Relationships: [
                     {
@@ -233,14 +261,14 @@ isOneToOne: false
                   ]
                 },"sessoes": {
                   Row: {
-                    "acertos": number | null,"created_at": string,"filtros": NonNullable<Json>,"finalizada_em": string | null,"finished_at": string | null,"id": string,"modo": string,"pontos_total": number,"started_at": string,"status": Database["public"]['Enums']["sessao_status"],"tempo_ativo_segundos": number,"tempo_segundos": number | null,"total_questoes": number,"ultima_atividade_em": string,"user_id": string
+                    "acertos": number | null,"created_at": string,"filtros": NonNullable<Json>,"finalizada_em": string | null,"finished_at": string | null,"id": string,"modo": string,"pontos_total": number,"prazo_fim": string | null,"prova_id": string | null,"started_at": string,"status": Database["public"]['Enums']["sessao_status"],"tempo_ativo_segundos": number,"tempo_segundos": number | null,"total_questoes": number,"ultima_atividade_em": string,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "acertos"?: number | null,"created_at"?: string,"filtros"?: NonNullable<Json>,"finalizada_em"?: string | null,"finished_at"?: string | null,"id"?: string,"modo"?: string,"pontos_total"?: number,"started_at"?: string,"status"?: Database["public"]['Enums']["sessao_status"],"tempo_ativo_segundos"?: number,"tempo_segundos"?: number | null,"total_questoes": number,"ultima_atividade_em"?: string,"user_id": string
+                    "acertos"?: number | null,"created_at"?: string,"filtros"?: NonNullable<Json>,"finalizada_em"?: string | null,"finished_at"?: string | null,"id"?: string,"modo"?: string,"pontos_total"?: number,"prazo_fim"?: string | null,"prova_id"?: string | null,"started_at"?: string,"status"?: Database["public"]['Enums']["sessao_status"],"tempo_ativo_segundos"?: number,"tempo_segundos"?: number | null,"total_questoes": number,"ultima_atividade_em"?: string,"user_id": string
                   }
                   Update: {
-                    "acertos"?: number | null,"created_at"?: string,"filtros"?: NonNullable<Json>,"finalizada_em"?: string | null,"finished_at"?: string | null,"id"?: string,"modo"?: string,"pontos_total"?: number,"started_at"?: string,"status"?: Database["public"]['Enums']["sessao_status"],"tempo_ativo_segundos"?: number,"tempo_segundos"?: number | null,"total_questoes"?: number,"ultima_atividade_em"?: string,"user_id"?: string
+                    "acertos"?: number | null,"created_at"?: string,"filtros"?: NonNullable<Json>,"finalizada_em"?: string | null,"finished_at"?: string | null,"id"?: string,"modo"?: string,"pontos_total"?: number,"prazo_fim"?: string | null,"prova_id"?: string | null,"started_at"?: string,"status"?: Database["public"]['Enums']["sessao_status"],"tempo_ativo_segundos"?: number,"tempo_segundos"?: number | null,"total_questoes"?: number,"ultima_atividade_em"?: string,"user_id"?: string
                   }
                   Relationships: [
                     
@@ -268,6 +296,21 @@ isOneToOne: false
             "abandonar_sessoes_inativas":
 { Args: Record<PropertyKey, never>; Returns: number
                            },
+"admin_definir_questao_ativa":
+{ Args: { "p_ativo": boolean,"p_questao_id": string }; Returns: boolean
+                           },
+"admin_obter_questao":
+{ Args: { "p_codigo": string }; Returns: Json
+                           },
+"admin_obter_resumo":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"eh_administrador":
+{ Args: Record<PropertyKey, never>; Returns: boolean
+                           },
+"registrar_presenca":
+{ Args: Record<PropertyKey, never>; Returns: undefined
+                           },
 "calcular_pontos":
 { Args: { "p_acertou": boolean,"p_formula_versao"?: number,"p_peso_dificuldade": number,"p_sequencia": number,"p_t_ref_segundos": number,"p_tempo_ms": number }; Returns: {
               "bonus_tempo": number,"mult_sequencia": number,"pontos": number,"pontos_base": number
@@ -279,6 +322,9 @@ isOneToOne: false
 "finalizar_sessao":
 { Args: { "p_sessao_id": string }; Returns: Json
                            },
+"iniciar_prova_completa":
+{ Args: { "p_prova_id": string }; Returns: Json
+                           },
 "iniciar_sessao":
 { Args: { "p_banca_ids"?: (number)[],"p_materia_ids"?: (number)[],"p_mostrar_gabarito_agora"?: boolean,"p_total_questoes": number,"p_vestibulares"?: (string)[] }; Returns: Json
                            },
@@ -288,8 +334,14 @@ isOneToOne: false
 "registrar_log_acesso":
 { Args: { p_evento: string; p_user_id?: string }; Returns: undefined
                            },
+"listar_provas_completas":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
 "listar_vestibulares":
 { Args: Record<PropertyKey, never>; Returns: (string)[]
+                           },
+"obter_cota_semanal":
+{ Args: Record<PropertyKey, never>; Returns: Json
                            },
 "obter_estatisticas":
 { Args: Record<PropertyKey, never>; Returns: Json
@@ -313,7 +365,7 @@ isOneToOne: false
 { Args: Record<PropertyKey, never>; Returns: string
                            },
 "registrar_assinatura_pix_manual":
-{ Args: { "p_ativado_por": string,"p_periodo_dias": number,"p_user_id": string }; Returns: string
+{ Args: { "p_ativado_por": string,"p_periodo_dias": number,"p_plano"?: string,"p_user_id": string }; Returns: string
                            },
 "registrar_tempo_ativo":
 { Args: { "p_sessao_id": string,"p_tempo_ativo_segundos": number }; Returns: number

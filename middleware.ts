@@ -11,6 +11,7 @@ const PROTECTED_ROUTES = [
   '/estatisticas',
   '/checkout',
   '/revisao',
+  '/criadores',
   '/auth/reset-password',
 ]
 

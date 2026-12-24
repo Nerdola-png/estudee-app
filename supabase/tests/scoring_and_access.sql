@@ -62,11 +62,31 @@ begin
     raise exception 'Authenticated users cannot query their active session.';
   end if;
 
-  if has_function_privilege('authenticated', 'public.registrar_assinatura_pix_manual(uuid,integer,uuid)', 'EXECUTE') then
+  if has_function_privilege('anon', 'public.obter_cota_semanal()', 'EXECUTE') then
+    raise exception 'Anonymous users can execute obter_cota_semanal.';
+  end if;
+
+  if not has_function_privilege('authenticated', 'public.obter_cota_semanal()', 'EXECUTE') then
+    raise exception 'Authenticated users cannot execute obter_cota_semanal.';
+  end if;
+
+  if has_function_privilege('authenticated', 'public.inicio_semana_atual()', 'EXECUTE') then
+    raise exception 'Authenticated users can execute inicio_semana_atual.';
+  end if;
+
+  if has_function_privilege('anon', 'public.iniciar_prova_completa(uuid)', 'EXECUTE') or has_function_privilege('anon', 'public.listar_provas_completas()', 'EXECUTE') then
+    raise exception 'Anonymous users can execute prova completa functions.';
+  end if;
+
+  if not has_function_privilege('authenticated', 'public.iniciar_prova_completa(uuid)', 'EXECUTE') or not has_function_privilege('authenticated', 'public.listar_provas_completas()', 'EXECUTE') then
+    raise exception 'Authenticated users cannot execute prova completa functions.';
+  end if;
+
+  if has_function_privilege('authenticated', 'public.registrar_assinatura_pix_manual(uuid,integer,uuid,text)', 'EXECUTE') then
     raise exception 'Authenticated users can register manual Pix subscriptions.';
   end if;
 
-  if not has_function_privilege('service_role', 'public.registrar_assinatura_pix_manual(uuid,integer,uuid)', 'EXECUTE') then
+  if not has_function_privilege('service_role', 'public.registrar_assinatura_pix_manual(uuid,integer,uuid,text)', 'EXECUTE') then
     raise exception 'Service role cannot register manual Pix subscriptions.';
   end if;
 end;

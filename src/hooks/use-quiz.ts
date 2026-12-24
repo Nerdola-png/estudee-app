@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { z } from 'zod';
 import { createClient } from '@/lib/supabase/client';
 import { imagemSchema } from '@/schema/imagem';
+import { COTA_QUERY_KEY } from '@/hooks/use-cota';
 
 const alternativaSchema = z.object({
   key: z.string(),
@@ -45,6 +46,9 @@ const questaoSessaoSchema = z.object({
 const sessaoSchema = z.object({
   sessao_id: z.string().uuid(),
   status: z.enum(['em_andamento', 'finalizado', 'abandonado']),
+  modo: z.string().default('simulado'),
+  prazo_fim: z.string().nullable().optional(),
+  agora_servidor: z.string().optional(),
   total_questoes: z.number().int(),
   acertos: z.number().int(),
   started_at: z.string(),
@@ -85,29 +89,10 @@ export function useOpcoesSimulado() {
       if (materiasResult.error) throw materiasResult.error;
       if (vestibularesResult.error) throw vestibularesResult.error;
 
-      const [planoResult, planosResult] = await Promise.all([
-        supabase.rpc('plano_atual_usuario'),
-        supabase.from('planos_config').select('plano,tamanhos_permitidos'),
-      ]);
-
-      if (planoResult.error) throw planoResult.error;
-      if (planosResult.error) throw planosResult.error;
-
-      const planoAtual = planoResult.data;
-      const planoAtualConfig = planosResult.data.find((item) => item.plano === planoAtual);
-      const planoPremium = planosResult.data.find((item) => item.plano === 'premium');
-
-      if (!planoAtualConfig || !planoPremium) {
-        throw new Error('Configuração de planos indisponível.');
-      }
-
       return {
         bancas: bancasResult.data,
         materias: materiasResult.data,
         vestibulares: vestibularesResult.data.map((sigla) => ({ id: sigla, nome: `Vestibular ${sigla}` })),
-        plano: planoAtual,
-        tamanhosPermitidos: planoAtualConfig.tamanhos_permitidos,
-        tamanhosPremium: planoPremium.tamanhos_permitidos,
       };
     },
     staleTime: 5 * 60 * 1000,
@@ -179,6 +164,7 @@ export function useResponderQuestao(sessaoId: string) {
     },
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ['sessao-quiz', sessaoId] });
+      await queryClient.invalidateQueries({ queryKey: COTA_QUERY_KEY });
     },
   });
 }

@@ -4,6 +4,8 @@ import { createClient } from '@/lib/supabase/server';
 import { LogoutButton } from '@/app/components/LogoutButton';
 import { Logo } from '@/app/components/Logo';
 import { StatCard } from '@/app/components/StatCard';
+import { CotaSemanalCard } from '@/app/components/CotaSemanalCard';
+import { cotaSemanalSchema } from '@/schema/cota';
 import { estatisticasSchema } from '@/schema/estatisticas';
 
 export default async function DashboardPage() {
@@ -11,7 +13,7 @@ export default async function DashboardPage() {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect('/login');
 
-  const [perfilResult, planoResult, estatisticasResult, sessaoEmAndamentoResult] = await Promise.all([
+  const [perfilResult, planoResult, estatisticasResult, sessaoEmAndamentoResult, cotaResult, criadorResult] = await Promise.all([
     supabase
       .from('profiles')
       .select('id,nome,sobrenome,cidade,estado,concurso_alvo,avatar_url,uf,municipio_ibge')
@@ -20,9 +22,11 @@ export default async function DashboardPage() {
     supabase.rpc('plano_atual_usuario'),
     supabase.rpc('obter_estatisticas'),
     supabase.rpc('obter_sessao_em_andamento'),
+    supabase.rpc('obter_cota_semanal'),
+    supabase.rpc('eh_administrador'),
   ]);
 
-  if (perfilResult.error || planoResult.error || estatisticasResult.error || sessaoEmAndamentoResult.error) {
+  if (perfilResult.error || planoResult.error || estatisticasResult.error || sessaoEmAndamentoResult.error || cotaResult.error) {
     return (
       <main className="flex min-h-screen items-center justify-center bg-bg px-4 py-8">
         <div className="max-w-lg rounded-2xl border border-red-500/30 bg-surface p-6">
@@ -47,9 +51,12 @@ export default async function DashboardPage() {
     );
   }
 
+  const parsedCota = cotaSemanalSchema.safeParse(cotaResult.data);
   const profile = perfilResult.data;
   const stats = parsedStats.data;
-  const isPremium = planoResult.data === 'premium';
+  const plano = planoResult.data;
+  const isPremium = plano !== 'gratuito';
+  const nomePlano = plano === 'max' ? 'Max' : plano === 'premium' ? 'Premium' : 'Gratuito';
   const primeiroNome = profile.nome.split(' ')[0];
   const iniciais = `${profile.nome[0] ?? ''}${profile.sobrenome[0] ?? ''}`.toUpperCase();
 
@@ -65,6 +72,7 @@ export default async function DashboardPage() {
             { href: '/dashboard', icon: '🏠', label: 'Início' },
             { href: '/filtros', icon: '🎯', label: 'Novo simulado' },
             { href: '/estatisticas', icon: '📊', label: 'Estatísticas' },
+            ...(criadorResult.data ? [{ href: '/criadores', icon: '🛠️', label: 'Criadores' }] : []),
           ].map(({ href, icon, label }) => (
             <Link
               key={href}
@@ -82,7 +90,7 @@ export default async function DashboardPage() {
             <span className="text-xl">⚡</span>
             <span>
               <span className="block text-[13px] font-semibold text-accent">Conhecer Premium</span>
-              <span className="mt-px block text-[11px] text-muted">Simulados maiores</span>
+              <span className="mt-px block text-[11px] text-muted">Mais questões por semana</span>
             </span>
           </Link>
         )}
@@ -94,7 +102,7 @@ export default async function DashboardPage() {
             </span>
             <span className="min-w-0">
               <span className="block truncate text-[13px] font-semibold text-text-base">{profile.nome} {profile.sobrenome}</span>
-              <span className="mt-px block text-[11px] text-muted">{isPremium ? 'Premium' : 'Gratuito'}</span>
+              <span className="mt-px block text-[11px] text-muted">{nomePlano}</span>
             </span>
           </Link>
           <LogoutButton />
@@ -114,7 +122,7 @@ export default async function DashboardPage() {
         <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
           <StatCard label="Taxa de acerto" value={`${stats.resumo.percentual}%`} hint={`${stats.resumo.acertos} acertos no histórico`} accentValue />
           <StatCard label="Questões respondidas" value={stats.resumo.questoes.toLocaleString('pt-BR')} hint={`${stats.resumo.sessoes} simulados finalizados`} />
-          <StatCard label="Plano atual" value={<span className="mt-1 text-xl">{isPremium ? 'Premium' : 'Gratuito'}</span>} hint={isPremium ? 'Simulados maiores liberados' : 'Simulados maiores são Premium'} />
+          <StatCard label="Plano atual" value={<span className="mt-1 text-xl">{nomePlano}</span>} hint={parsedCota.success && parsedCota.data.limite_semanal !== null ? `${parsedCota.data.limite_semanal} questões por semana` : 'Sem limite semanal'} />
         </section>
 
         <section className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
@@ -138,6 +146,8 @@ export default async function DashboardPage() {
             </Link>
           </div>
 
+          <div className="flex flex-col gap-6">
+            {parsedCota.success && <CotaSemanalCard cota={parsedCota.data} />}
           <div className="rounded-2xl border border-border bg-surface p-5">
             <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-muted">Localização do perfil</p>
             <p className="mt-3 text-xl font-semibold text-text-base">{profile.cidade || 'Cidade não informada'}</p>
@@ -145,6 +155,7 @@ export default async function DashboardPage() {
             <Link href="/perfil" className="mt-4 inline-flex text-sm font-medium text-accent underline">
               Atualizar perfil
             </Link>
+          </div>
           </div>
         </section>
 
@@ -181,17 +192,6 @@ export default async function DashboardPage() {
           )}
         </section>
 
-        {!isPremium && (
-          <section className="rounded-2xl border border-accent/30 bg-accent/5 p-5 sm:p-7">
-            <h2 className="text-xl font-semibold text-text-base">Simulados maiores</h2>
-            <p className="mt-2 text-sm leading-6 text-muted">
-              O plano Premium libera simulados com mais questões para treinar com mais fôlego.
-            </p>
-            <Link href="/checkout/premium" className="mt-4 inline-flex text-sm font-semibold text-accent underline">
-              Conhecer o plano Premium
-            </Link>
-          </section>
-        )}
       </main>
     </div>
   );

@@ -1,4 +1,5 @@
 import { redirect } from 'next/navigation';
+import { SinalPresenca } from '@/app/components/SinalPresenca';
 import { createClient } from '@/lib/supabase/server';
 
 export default async function PrivateLayout({
@@ -13,5 +14,10 @@ export default async function PrivateLayout({
     redirect('/login');
   }
 
-  return <>{children}</>;
+  return (
+    <>
+      <SinalPresenca />
+      {children}
+    </>
+  );
 }

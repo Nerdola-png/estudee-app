@@ -11,8 +11,8 @@ import {
   useSessaoQuiz,
 } from '@/hooks/use-quiz';
 import RodapeLegal from '@/app/components/RodapeLegal';
-import { partesOrigemQuestao } from '@/lib/origem-questao';
-import { ImagensQuestao } from '@/app/components/ImagensQuestao';
+import { AlternativaQuestao, EnunciadoQuestao } from '@/app/components/QuestaoConteudo';
+import { CronometroProva } from '@/app/components/CronometroProva';
 
 function formatarTempo(segundos: number) {
   const horas = Math.floor(segundos / 3600);
@@ -167,9 +167,6 @@ export default function EstudarClient({ sessaoId }: { sessaoId: string }) {
     );
   }
 
-  // Ex.: "FGV, 2023, Analista Judiciário, Nacional" ou "FGV, 2023, OAB, SP" (só inclui o que existir)
-  const origemQuestao = partesOrigemQuestao(questao).join(', ');
-
   const respostaAtual = responder.data && responder.variables?.questaoId === questao.id
     ? responder.data
     : questao.resultado;
@@ -191,11 +188,12 @@ export default function EstudarClient({ sessaoId }: { sessaoId: string }) {
     } catch {
       return;
     }
+
+    // Sem gabarito na hora não há o que mostrar entre as questões: confirmar já avança.
+    if (!mostrarGabaritoAgora) await avancar();
   };
 
-  const proximaQuestao = async () => {
-    if (!respostaAtual) return;
-
+  const avancar = async () => {
     if (indiceAtual === totalQuestoes - 1) {
       try {
         await persistirTempoRef.current();
@@ -212,13 +210,18 @@ export default function EstudarClient({ sessaoId }: { sessaoId: string }) {
     responder.reset();
   };
 
+  const proximaQuestao = async () => {
+    if (!respostaAtual) return;
+    await avancar();
+  };
+
   return (
     <main className="min-h-screen bg-bg px-4 py-8 md:px-8 lg:px-10">
       <div className="mx-auto max-w-5xl">
         <header className="mb-6 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
           <div>
             <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.2em] text-accent">
-              Simulado · {questao.materia}
+              {sessao.modo === 'prova_completa' ? 'Prova completa' : 'Simulado'} · {questao.materia}
             </p>
             <h1 className="font-bebas text-4xl tracking-[0.08em] text-text-base md:text-5xl">
               Questão {indiceAtual + 1} de {totalQuestoes}
@@ -228,6 +231,10 @@ export default function EstudarClient({ sessaoId }: { sessaoId: string }) {
             Sair do simulado
           </Link>
         </header>
+
+        {sessao.modo === 'prova_completa' && sessao.prazo_fim && sessao.agora_servidor && (
+          <CronometroProva prazoFim={sessao.prazo_fim} agoraServidor={sessao.agora_servidor} />
+        )}
 
         <section className="mb-6 flex items-center justify-between gap-4 rounded-xl border border-border bg-surface px-4 py-3">
           <div>
@@ -261,31 +268,7 @@ export default function EstudarClient({ sessaoId }: { sessaoId: string }) {
               Esta questão foi anulada originalmente pela banca. Responda para registrar seu acerto.
             </p>
           )}
-          {questao.texto_base && (
-            <div className="mb-4 rounded-lg border border-border bg-bg/40 p-4 md:p-5">
-              <p className="mb-3 text-[11px] font-bold uppercase tracking-[0.2em] text-muted">Texto de apoio</p>
-              {questao.texto_base.titulo && (
-                <p className="mb-2 text-base font-semibold text-text-base">{questao.texto_base.titulo}</p>
-              )}
-              <p className="whitespace-pre-line text-base leading-7 text-text-base/90">{questao.texto_base.conteudo}</p>
-              {questao.texto_base.imagens.length > 0 && (
-                <div className="mt-4">
-                  <ImagensQuestao imagens={questao.texto_base.imagens} />
-                </div>
-              )}
-              {questao.texto_base.fonte && (
-                <p className="mt-3 text-xs text-muted">Fonte: {questao.texto_base.fonte}</p>
-              )}
-            </div>
-          )}
-          <div className="mb-6 rounded-lg border border-border bg-bg/40 p-4">
-            <p className="whitespace-pre-line text-lg font-medium leading-8 text-text-base md:text-xl">
-              {origemQuestao && `(${origemQuestao}) `}
-              {questao.enunciado}
-            </p>
-          </div>
-
-          <ImagensQuestao imagens={questao.imagens} />
+          <EnunciadoQuestao questao={questao} />
 
           <div className="space-y-3">
             {questao.alternativas.map((alternativa) => {
@@ -301,34 +284,14 @@ export default function EstudarClient({ sessaoId }: { sessaoId: string }) {
               );
 
               return (
-                <button
+                <AlternativaQuestao
                   key={alternativa.key}
-                  type="button"
-                  onClick={() => !respostaAtual && setRespostaSelecionada(alternativa.key)}
+                  letra={alternativa.key}
+                  texto={alternativa.texto}
+                  estado={correct ? 'correta' : wrong ? 'errada' : selected ? 'marcada' : 'neutra'}
                   disabled={Boolean(respostaAtual) || responder.isPending}
-                  className={`flex w-full items-start gap-3 rounded-lg border px-4 py-4 text-left transition-colors ${
-                    correct
-                      ? 'border-green bg-green/10 text-text-base'
-                      : wrong
-                        ? 'border-red-500/60 bg-red-500/10 text-text-base'
-                        : selected
-                          ? 'border-accent bg-accent/10 text-text-base'
-                          : 'border-border bg-bg/40 text-muted hover:border-muted hover:text-text-base'
-                  }`}
-                >
-                  <span className={`mt-0.5 flex h-8 w-8 items-center justify-center rounded-full border text-sm font-bold ${
-                    correct
-                      ? 'border-green bg-green text-bg'
-                      : wrong
-                        ? 'border-red-500 bg-red-500 text-bg'
-                        : selected
-                          ? 'border-accent bg-accent text-bg'
-                          : 'border-border bg-bg text-text-base'
-                  }`}>
-                    {alternativa.key}
-                  </span>
-                  <span className="flex-1 leading-7">{alternativa.texto}</span>
-                </button>
+                  onClick={() => !respostaAtual && setRespostaSelecionada(alternativa.key)}
+                />
               );
             })}
           </div>
@@ -357,7 +320,9 @@ export default function EstudarClient({ sessaoId }: { sessaoId: string }) {
           )}
 
           {responder.error && (
-            <p role="alert" className="mt-4 text-sm text-red-400">Não foi possível registrar a resposta. Tente novamente.</p>
+            <p role="alert" className="mt-4 text-sm text-red-400">{responder.error.message.includes('limite de questões')
+              ? 'Você atingiu o limite de questões desta semana. Ela renova na segunda-feira; seu progresso neste simulado está salvo.'
+              : 'Não foi possível registrar a resposta. Tente novamente.'}</p>
           )}
           {finalizarSessao.error && (
             <p role="alert" className="mt-4 text-sm text-red-400">

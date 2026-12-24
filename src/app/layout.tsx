@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { Bebas_Neue, DM_Sans } from "next/font/google";
 import "./globals.css";
 import { Providers } from "./providers";
+import { CookieAviso } from "./components/CookieAviso";
+import { SCRIPT_TEMA } from "@/lib/tema";
 
 const dmSans = DM_Sans({
   variable: "--font-dm-sans",
@@ -26,9 +28,13 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="pt-BR" className={`h-full antialiased font-sans ${dmSans.variable} ${bebasNeue.variable}`}>
+    <html lang="pt-BR" suppressHydrationWarning className={`h-full antialiased font-sans ${dmSans.variable} ${bebasNeue.variable}`}>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: SCRIPT_TEMA }} />
+      </head>
       <body className="min-h-full flex flex-col">
         <Providers>{children}</Providers>
+        <CookieAviso />
       </body>
     </html>
   );

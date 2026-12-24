@@ -5,23 +5,22 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/app/components/ui/button';
 import { MultiAutocomplete } from '@/app/components/ui/MultiAutocomplete';
+import { CotaSemanalCard } from '@/app/components/CotaSemanalCard';
+import { ProvasCompletas } from '@/app/components/ProvasCompletas';
+import { SeletorQuantidade } from '@/app/components/SeletorQuantidade';
+import { useCotaSemanal } from '@/hooks/use-cota';
 import { useIniciarSessao, useOpcoesSimulado } from '@/hooks/use-quiz';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/app/components/ui/select';
+import { MINIMO_QUESTOES } from '@/schema/cota';
 
 export default function FiltrosPage() {
   const router = useRouter();
   const { data: opcoes, error: erroOpcoes, isPending: carregandoOpcoes, refetch } = useOpcoesSimulado();
   const iniciarSessao = useIniciarSessao();
+  const { data: cota, error: erroCota } = useCotaSemanal();
   const [bancaIds, setBancaIds] = useState<string[]>([]);
   const [materiaIds, setMateriaIds] = useState<string[]>([]);
   const [vestibulares, setVestibulares] = useState<string[]>([]);
-  const [quantidade, setQuantidade] = useState('20');
+  const [quantidadeEscolhida, setQuantidadeEscolhida] = useState<number | null>(null);
   const [mostrarGabaritoAgora, setMostrarGabaritoAgora] = useState(true);
 
   const bancaSelecionada = bancaIds
@@ -36,9 +35,8 @@ export default function FiltrosPage() {
     .map((id) => opcoes?.vestibulares.find((item) => item.id === id)?.nome)
     .filter((nome): nome is string => Boolean(nome))
     .join(', ');
-  const tamanhosDisponiveis = opcoes?.tamanhosPermitidos ?? [];
-  const tamanhosPremium = opcoes?.tamanhosPremium ?? [];
-  const temTamanhoPremiumBloqueado = tamanhosPremium.some((item) => !tamanhosDisponiveis.includes(item));
+  const quantidade = quantidadeEscolhida ?? Math.min(20, cota?.maximo_agora ?? 20);
+  const quantidadeValida = Boolean(cota) && Number.isInteger(quantidade) && quantidade >= MINIMO_QUESTOES && quantidade <= (cota?.maximo_agora ?? 0);
   const resumo = [bancaSelecionada, materiaSelecionada, vestibularSelecionado, `${quantidade} questões`]
     .filter(Boolean)
     .join(' • ');
@@ -46,7 +44,7 @@ export default function FiltrosPage() {
   const handleSubmit = async () => {
     try {
       const sessao = await iniciarSessao.mutateAsync({
-        totalQuestoes: Number(quantidade),
+        totalQuestoes: quantidade,
         bancaIds: bancaIds.map(Number),
         materiaIds: materiaIds.map(Number),
         vestibulares,
@@ -122,32 +120,9 @@ export default function FiltrosPage() {
                 <p className="mt-2 text-xs text-muted">Deixe em branco para não filtrar por vestibular.</p>
               </div>
 
-              <div className="space-y-2">
-                <label className="text-sm font-medium text-text-base">Quantidade</label>
-                <Select value={quantidade} onValueChange={(value) => setQuantidade(value ?? '20')}>
-                  <SelectTrigger className="w-full justify-between rounded-xl border border-border bg-bg/60 px-3 text-left text-sm text-text-base">
-                    <SelectValue placeholder="Quantidade" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {tamanhosPremium.map((item) => {
-                      const disponivel = tamanhosDisponiveis.includes(item);
-
-                      return (
-                      <SelectItem key={item} value={String(item)} disabled={!disponivel}>
-                        {item} questões{disponivel ? '' : ' · Premium'}
-                      </SelectItem>
-                      );
-                    })}
-                  </SelectContent>
-                </Select>
-                {temTamanhoPremiumBloqueado && (
-                  <p className="text-xs text-muted">
-                    Simulados de 50 a 100 questões são Premium.{' '}
-                    <Link href="/checkout/premium" className="font-medium text-accent underline">
-                      Conheça o plano
-                    </Link>
-                  </p>
-                )}
+              <div className="space-y-2 md:col-span-2">
+                <p className="text-sm font-medium text-text-base">Quantidade de questões</p>
+                {cota ? (<SeletorQuantidade cota={cota} value={quantidade} onChange={setQuantidadeEscolhida} />) : (<p className="text-sm text-muted">{erroCota ? 'Não foi possível carregar sua cota da semana.' : 'Carregando sua cota da semana…'}</p>)}
               </div>
 
               {/* Gabarito timing preference */}
@@ -200,7 +175,7 @@ export default function FiltrosPage() {
               <Button
                 type="button"
                 onClick={handleSubmit}
-                disabled={carregandoOpcoes || Boolean(erroOpcoes) || !opcoes || iniciarSessao.isPending}
+                disabled={carregandoOpcoes || Boolean(erroOpcoes) || !opcoes || !quantidadeValida || iniciarSessao.isPending}
                 className="w-full bg-accent px-5 text-bg hover:bg-accent2 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
               >
                 {carregandoOpcoes ? 'Carregando filtros…' : iniciarSessao.isPending ? 'Preparando simulado…' : 'Iniciar simulado →'}
@@ -222,6 +197,8 @@ export default function FiltrosPage() {
           </section>
 
           <aside className="space-y-6">
+            {cota && <CotaSemanalCard cota={cota} />}
+
             <div className="rounded-2xl border border-border bg-surface p-5">
               <p className="mb-3 text-[11px] font-bold uppercase tracking-[0.18em] text-accent">
                 Dica
@@ -260,6 +237,8 @@ export default function FiltrosPage() {
             </div>
           </aside>
         </div>
+
+        {cota && <ProvasCompletas plano={cota.plano} />}
       </div>
     </main>
   );
