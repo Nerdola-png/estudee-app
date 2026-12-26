@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useId, useMemo, useState } from 'react';
 import { Combobox } from '@base-ui/react/combobox';
 import { Check, Search, X } from 'lucide-react';
 
@@ -33,6 +33,7 @@ export function MultiAutocomplete({
   disabled = false,
 }: MultiAutocompleteProps) {
   const [query, setQuery] = useState('');
+  const campoId = useId();
   const labelsById = useMemo(
     () => new Map(options.map((option) => [String(option.id), option.nome])),
     [options]
@@ -60,9 +61,10 @@ export function MultiAutocomplete({
         autoHighlight
         disabled={disabled}
       >
-        <Combobox.Label className="text-sm font-medium text-text-base">{label}</Combobox.Label>
+        <label htmlFor={campoId} className="text-sm font-medium text-text-base">{label}</label>
         <div className="relative">
           <Combobox.Input
+            id={campoId}
             placeholder={placeholder}
             className="h-11 w-full rounded-xl border border-border bg-bg/60 py-2 pl-10 pr-3 text-sm text-text-base outline-none transition-colors placeholder:text-muted focus:border-accent disabled:cursor-not-allowed disabled:opacity-60"
           />

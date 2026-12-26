@@ -1,12 +1,38 @@
 'use client';
 
-import Link from 'next/link';
+import { useRef, useState } from 'react';
+import { BuscarQuestoes } from './BuscarQuestoes';
 import { ConferirQuestao } from './ConferirQuestao';
+import { FilaReportes } from './FilaReportes';
 import { StatCard } from '@/app/components/StatCard';
 import { useResumoCriadores } from '@/hooks/use-criadores';
 
+type Aba = 'conferir' | 'buscar' | 'reportes';
+
 export default function CriadoresClient() {
   const { data: resumo, error } = useResumoCriadores();
+  const [aba, setAba] = useState<Aba>('conferir');
+  const [codigo, setCodigo] = useState<string | null>(null);
+  // Comentário e texto da questão têm rascunhos independentes.
+  const rascunhos = useRef({ comentario: false, texto: false });
+  const limparRascunhos = () => { rascunhos.current = { comentario: false, texto: false }; };
+
+  const podeSair = () =>
+    !(rascunhos.current.comentario || rascunhos.current.texto)
+    || window.confirm('Descartar as alterações que ainda não foram salvas?');
+
+  const abrirQuestao = (novoCodigo: string) => {
+    if (novoCodigo !== codigo && !podeSair()) return;
+    if (novoCodigo !== codigo) limparRascunhos();
+    setCodigo(novoCodigo);
+    setAba('conferir');
+  };
+
+  const abas: { id: Aba; rotulo: string }[] = [
+    { id: 'conferir', rotulo: 'Conferir questão' },
+    { id: 'buscar', rotulo: 'Buscar' },
+    { id: 'reportes', rotulo: `Erros reportados (${resumo?.reportes_abertos ?? '…'})` },
+  ];
   const numero = (valor: number | undefined) => valor?.toLocaleString('pt-BR') ?? '…';
 
   return (
@@ -17,9 +43,6 @@ export default function CriadoresClient() {
             <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.2em] text-accent">Acesso restrito</p>
             <h1 className="font-bebas text-4xl tracking-[0.08em] text-text-base md:text-5xl">Painel de criadores</h1>
           </div>
-          <Link href="/dashboard" className="w-fit rounded-lg border border-border px-3 py-2 text-sm font-medium text-muted transition-colors hover:border-muted hover:text-text-base">
-            Voltar ao início
-          </Link>
         </header>
 
         {error && (
@@ -35,9 +58,41 @@ export default function CriadoresClient() {
           <StatCard label="Assinantes Premium" value={numero(resumo?.assinantes_premium)} hint="Assinaturas ativas" />
           <StatCard label="Assinantes Max" value={numero(resumo?.assinantes_max)} hint="Assinaturas ativas" />
           <StatCard label="Questões ativas" value={numero(resumo?.questoes_ativas)} hint={`${numero(resumo?.questoes_inativas)} desativadas`} />
+          <StatCard label="Sem comentário" value={numero(resumo?.sem_comentario)} hint="Questões ativas" />
+          <StatCard label="Erros reportados" value={numero(resumo?.reportes_abertos)} hint="Em aberto" />
         </section>
 
-        <ConferirQuestao />
+        <nav className="mb-4 flex flex-wrap gap-2">
+          {abas.map(({ id, rotulo }) => (
+            <button
+              key={id}
+              type="button"
+              aria-pressed={aba === id}
+              onClick={() => setAba(id)}
+              className={`rounded-lg border px-4 py-2 text-sm font-medium transition-colors ${
+                aba === id ? 'border-accent bg-accent/10 text-accent' : 'border-border text-muted hover:text-text-base'
+              }`}
+            >
+              {rotulo}
+            </button>
+          ))}
+        </nav>
+
+        {/* As abas ficam montadas para não perder a questão aberta, a busca nem o rascunho. */}
+        <div hidden={aba !== 'conferir'}>
+          <ConferirQuestao
+            codigo={codigo}
+            onCodigo={setCodigo}
+            primeiraSemComentario={() => resumo?.primeira_sem_comentario && abrirQuestao(resumo.primeira_sem_comentario)}
+            onRascunho={(tipo, pendente) => { rascunhos.current[tipo] = pendente; }}
+            onDescartar={limparRascunhos}
+            podeSair={podeSair}
+          />
+        </div>
+        <div hidden={aba !== 'buscar'}>
+          <BuscarQuestoes onAbrir={abrirQuestao} />
+        </div>
+        {aba === 'reportes' && <FilaReportes onAbrir={abrirQuestao} />}
       </div>
     </main>
   );

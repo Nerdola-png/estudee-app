@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { TextoFormatado } from '@/app/components/TextoFormatado';
 import RodapeLegal from '@/app/components/RodapeLegal';
 import { partesOrigemQuestao } from '@/lib/origem-questao';
 import { z } from 'zod';
@@ -99,9 +100,6 @@ export default async function ResultadoPage({
             <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.2em] text-accent">Resultado</p>
             <h1 className="font-bebas text-4xl tracking-[0.08em] text-text-base md:text-5xl">Seu desempenho</h1>
           </div>
-          <Link href="/dashboard" className="w-fit rounded-lg border border-border px-3 py-2 text-sm font-medium text-muted transition-colors hover:border-muted hover:text-text-base">
-            Voltar ao painel
-          </Link>
         </header>
 
         {resultado.modo === 'prova_completa' && resultado.questoes_fora_do_tempo > 0 && (
@@ -186,7 +184,7 @@ export default async function ResultadoPage({
                           : `Errou · correta ${q.gabarito}`}
                     </span>
                   </div>
-                  <p className="whitespace-pre-line text-sm leading-6 text-text-base/90">{q.enunciado}</p>
+                  <p className="whitespace-pre-line text-sm leading-6 text-text-base/90"><TextoFormatado texto={q.enunciado} /></p>
                   <p className="mt-1 text-xs text-muted">
                     {q.materia}
                     {q.resposta_usuario ? ` · sua resposta: ${q.resposta_usuario}` : ''}

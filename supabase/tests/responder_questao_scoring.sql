@@ -422,7 +422,7 @@ BEGIN
         RAISE EXCEPTION 'anon pode executar responder_questao';
     END IF;
 
-    IF has_function_privilege('anon', 'public.iniciar_sessao(integer,smallint[],smallint[],boolean)', 'EXECUTE') THEN
+    IF has_function_privilege('anon', 'public.iniciar_sessao(integer,smallint[],smallint[],boolean,text[],text[])', 'EXECUTE') THEN
         RAISE EXCEPTION 'anon pode executar iniciar_sessao';
     END IF;
 

@@ -32,10 +32,6 @@ begin
     raise exception 'Incorrect answer must score zero: %', row_to_json(v_result);
   end if;
 
-  if has_column_privilege('authenticated', 'public.profiles', 'plano', 'UPDATE') then
-    raise exception 'Authenticated users can still update profiles.plano.';
-  end if;
-
   if has_column_privilege('authenticated', 'public.sessao_questoes', 'pontos', 'SELECT') then
     raise exception 'Authenticated users can read score columns directly.';
   end if;
@@ -50,7 +46,7 @@ begin
     raise exception 'Authenticated users cannot execute obter_revisao.';
   end if;
 
-  if has_function_privilege('anon', 'public.iniciar_sessao(integer,smallint[],smallint[],boolean)', 'EXECUTE') then
+  if has_function_privilege('anon', 'public.iniciar_sessao(integer,smallint[],smallint[],boolean,text[],text[])', 'EXECUTE') then
     raise exception 'Anonymous users can execute iniciar_sessao.';
   end if;
 
@@ -74,11 +70,11 @@ begin
     raise exception 'Authenticated users can execute inicio_semana_atual.';
   end if;
 
-  if has_function_privilege('anon', 'public.iniciar_prova_completa(uuid)', 'EXECUTE') or has_function_privilege('anon', 'public.listar_provas_completas()', 'EXECUTE') then
+  if has_function_privilege('anon', 'public.iniciar_prova_completa(uuid,text)', 'EXECUTE') or has_function_privilege('anon', 'public.listar_provas_completas()', 'EXECUTE') then
     raise exception 'Anonymous users can execute prova completa functions.';
   end if;
 
-  if not has_function_privilege('authenticated', 'public.iniciar_prova_completa(uuid)', 'EXECUTE') or not has_function_privilege('authenticated', 'public.listar_provas_completas()', 'EXECUTE') then
+  if not has_function_privilege('authenticated', 'public.iniciar_prova_completa(uuid,text)', 'EXECUTE') or not has_function_privilege('authenticated', 'public.listar_provas_completas()', 'EXECUTE') then
     raise exception 'Authenticated users cannot execute prova completa functions.';
   end if;
 

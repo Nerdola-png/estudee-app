@@ -1,5 +1,7 @@
+import { useRouter } from 'next/navigation';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { z } from 'zod';
+import { FOTO_MAXIMO_BYTES, FOTO_MAXIMO_MB } from '@/schema/foto';
 import { createClient } from '@/lib/supabase/client';
 import type { TablesUpdate } from '@/types/database';
 
@@ -46,6 +48,7 @@ export function useMunicipiosIBGE(uf: string) {
 export function useSalvarPerfil(userId: string) {
   const supabase = createClient();
   const queryClient = useQueryClient();
+  const router = useRouter();
 
   return useMutation({
     mutationFn: async (perfil: PerfilUpdate) => {
@@ -58,6 +61,7 @@ export function useSalvarPerfil(userId: string) {
     },
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ['perfil', userId] });
+      router.refresh(); // foto e nome da barra lateral
     },
   });
 }
@@ -66,6 +70,7 @@ export function useSalvarPerfil(userId: string) {
 export function useUploadAvatar(userId: string) {
   const supabase = createClient();
   const queryClient = useQueryClient();
+  const router = useRouter();
 
   return useMutation({
     mutationFn: async (file: File): Promise<string> => {
@@ -75,10 +80,9 @@ export function useUploadAvatar(userId: string) {
         throw new Error('Tipo de arquivo não permitido. Use PNG, JPEG ou WebP.');
       }
 
-      // Validar tamanho (2MB máximo - limite do bucket do Supabase)
-      const maxSize = 2 * 1024 * 1024;
-      if (file.size > maxSize) {
-        throw new Error('Arquivo muito grande. Tamanho máximo: 2MB.');
+      // Mesmo limite do bucket do Supabase
+      if (file.size > FOTO_MAXIMO_BYTES) {
+        throw new Error(`Arquivo muito grande. Tamanho máximo: ${FOTO_MAXIMO_MB} MB.`);
       }
 
       // Gerar nome único para o arquivo
@@ -120,6 +124,37 @@ export function useUploadAvatar(userId: string) {
       }
 
       await queryClient.invalidateQueries({ queryKey: ['perfil', userId] });
+      router.refresh(); // foto e nome da barra lateral
+    },
+  });
+}
+
+// --- Remove a foto: limpa o perfil e apaga os arquivos do usuário no Storage ---
+export function useRemoverAvatar(userId: string) {
+  const supabase = createClient();
+  const queryClient = useQueryClient();
+  const router = useRouter();
+
+  return useMutation({
+    mutationFn: async () => {
+      // O perfil vem primeiro: se o Storage falhar, a foto já deixou de ser exibida.
+      const { error } = await supabase.from('profiles').update({ avatar_url: null }).eq('id', userId);
+      if (error) throw new Error('Não foi possível remover a foto. Tente novamente.');
+
+      // Apaga também os envios anteriores, que continuariam acessíveis pelo endereço público.
+      const falha = 'A foto saiu do perfil, mas o arquivo não foi apagado. Tente remover de novo mais tarde.';
+      const { data: arquivos, error: listError } = await supabase.storage.from('avatars').list(userId);
+      if (listError) throw new Error(falha);
+      if (arquivos.length > 0) {
+        const { error: removeError } = await supabase.storage
+          .from('avatars')
+          .remove(arquivos.map((arquivo) => `${userId}/${arquivo.name}`));
+        if (removeError) throw new Error(falha);
+      }
+    },
+    onSettled: async () => {
+      await queryClient.invalidateQueries({ queryKey: ['perfil', userId] });
+      router.refresh(); // foto na barra lateral e nesta tela
     },
   });
 }

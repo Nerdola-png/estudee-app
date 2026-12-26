@@ -16,6 +16,13 @@
   --color-border: var(--tema-border);
   --color-green: var(--tema-green);
 
+  /* Preenchimentos usam o amarelo da marca, e o texto sobre eles tem cor própria;
+     assim o texto amarelo pode ser mais fechado no claro sem escurecer botões e barras. */
+  --background-color-accent: var(--tema-destaque);
+  --background-color-accent2: var(--tema-destaque-hover);
+  --fill-accent: var(--tema-destaque);
+  --text-color-bg: var(--tema-sobre-destaque);
+
   /* Tipografia carregada e hospedada pelo Next.js */
   --font-bebas: var(--font-bebas-neue);
   --font-sans: var(--font-dm-sans);
@@ -68,21 +75,38 @@
   --tema-muted: #8A8D99;
   --tema-border: #2A2E3A;
   --tema-green: #3FC87A;
+  --tema-destaque: #F5C542;
+  --tema-destaque-hover: #E8A020;
+  --tema-sobre-destaque: #0A0C10;
   color-scheme: dark;
 }
 
-/* No claro o amarelo vira um âmbar mais fechado, para o texto amarelo continuar legível sobre fundo claro. */
+/* No claro: fundo neutro, cartões brancos e o amarelo vivo nos preenchimentos.
+   Só o texto amarelo escurece, para continuar legível sobre branco. */
 html[data-tema="claro"] {
-  --tema-bg: #FAF8F3;
+  --tema-bg: #F4F5F8;
   --tema-surface: #FFFFFF;
-  --tema-surface2: #F2EEE4;
-  --tema-accent: #A66F00;
-  --tema-accent2: #8A5B00;
-  --tema-text-base: #1B1D24;
-  --tema-muted: #5D6170;
-  --tema-border: #E2DDD0;
-  --tema-green: #1B8A4F;
+  --tema-surface2: #EAECF2;
+  --tema-accent: #8F5F00;
+  --tema-accent2: #6F4A00;
+  --tema-text-base: #171A23;
+  --tema-muted: #535868;
+  --tema-border: #CDD1DB;
+  --tema-contorno: #8D93A3;
+  --tema-green: #157F47;
+  --tema-destaque: #F8C537;
+  --tema-destaque-hover: #EDB41A;
+  --tema-sobre-destaque: #171A23;
   color-scheme: light;
+}
+
+/* No claro, caixas, campos e botões ganham um contorno cinza para se destacarem do fundo;
+   as linhas divisórias continuam suaves. */
+html[data-tema="claro"] :is(.border.border-border, input.border, textarea.border, select.border):not(:hover, :focus) {
+  border-color: var(--tema-contorno);
+}
+html[data-tema="claro"] :is(a, button):is(.bg-accent, [aria-current="page"]) {
+  box-shadow: inset 0 0 0 1px var(--tema-contorno);
 }
 
 /* Animações leves da página inicial */
@@ -90,6 +114,7 @@ html[data-tema="claro"] {
   --animate-flutuar: flutuar 6s ease-in-out infinite;
   --animate-brilho: brilho 4s ease-in-out infinite;
   --animate-crescer: crescer 1.6s ease-in-out infinite alternate;
+  --animate-preencher: preencher 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
 
   @keyframes flutuar {
     0%, 100% { transform: translateY(0); }
@@ -99,6 +124,11 @@ html[data-tema="claro"] {
   @keyframes brilho {
     0%, 100% { opacity: 0.5; }
     50% { opacity: 1; }
+  }
+
+  @keyframes preencher {
+    from { transform: scaleX(0); }
+    to { transform: scaleX(1); }
   }
 
   @keyframes crescer {

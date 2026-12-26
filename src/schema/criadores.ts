@@ -11,6 +11,9 @@ export const resumoCriadoresSchema = z.object({
   assinantes_max: z.number().int(),
   questoes_ativas: z.number().int(),
   questoes_inativas: z.number().int(),
+  sem_comentario: z.number().int(),
+  reportes_abertos: z.number().int(),
+  primeira_sem_comentario: z.string().nullable(),
 });
 
 export const questaoCriadoresSchema = z.object({
@@ -35,9 +38,46 @@ export const questaoCriadoresSchema = z.object({
   justificativa: z.string().nullable(),
   ativo: z.boolean(),
   flags: z.array(z.string()),
+  prova: z.string().nullable(),
+  numero: z.number().int().nullable(),
   anterior: z.string().nullable(),
   proxima: z.string().nullable(),
+  proxima_sem_comentario: z.string().nullable(),
 });
+
+export const reportesSchema = z.array(z.object({
+  id: z.string().uuid(),
+  codigo: z.string(),
+  motivo: z.enum(['gabarito', 'enunciado', 'comentario', 'imagem', 'outro']),
+  descricao: z.string(),
+  criado_em: z.string(),
+  ativo: z.boolean(),
+}));
+
+export const provasCriadoresSchema = z.array(z.object({
+  id: z.string().uuid(),
+  nome: z.string(),
+  total: z.number().int(),
+  sem_comentario: z.number().int(),
+}));
+
+export const buscaCriadoresSchema = z.object({
+  total: z.number().int(),
+  questoes: z.array(z.object({
+    codigo: z.string(),
+    numero: z.number().int().nullable(),
+    trecho: z.string(),
+    ativo: z.boolean(),
+    comentada: z.boolean(),
+  })),
+});
+
+export type FiltroBusca = {
+  texto: string;
+  provaId: string;
+  numero: string;
+  semComentario: boolean;
+};
 
 // O número da questão é o código de 5 dígitos; "2318" vira "02318".
 export function normalizarCodigo(valor: string) {

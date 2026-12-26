@@ -1,5 +1,7 @@
 'use client';
 
+import { UserRound } from 'lucide-react';
+import { Secao } from './Secao';
 import { useState } from 'react';
 import { useFormContext } from 'react-hook-form';
 import { Field } from '@/app/components/Field';
@@ -81,11 +83,7 @@ export function DadosPessoaisSection({
   };
 
   return (
-    <section className="rounded-2xl border border-border bg-surface p-5 md:p-7">
-      <h2 className="mb-1 text-xl font-semibold text-text-base">Dados Pessoais</h2>
-      <p className="mb-6 text-sm leading-6 text-muted">
-        gerencie suas informações pessoais e de contato.
-      </p>
+    <Secao Icone={UserRound} titulo="Dados pessoais" descricao="Telefone e a prova que você quer fazer.">
 
       <div className="space-y-5">
         {/* Telefone */}
@@ -173,7 +171,7 @@ export function DadosPessoaisSection({
                   </Button>
                 </div>
                 {(verificarCodigoSMS.isError) && (
-                  <p className="text-xs text-red-400">
+                  <p className="text-xs text-red-500">
                     {verificarCodigoSMS.error?.message ||
                       'Código inválido. Tente novamente.'}
                   </p>
@@ -198,6 +196,6 @@ export function DadosPessoaisSection({
           </select>
         </Field>
       </div>
-    </section>
+    </Secao>
   );
 }

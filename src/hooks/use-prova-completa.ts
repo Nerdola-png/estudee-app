@@ -2,7 +2,7 @@
 
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { createClient } from '@/lib/supabase/client';
-import { novaProvaCompletaSchema, provasCompletasSchema } from '@/schema/prova-completa';
+import { novaProvaCompletaSchema, provasCompletasSchema, type Idioma } from '@/schema/prova-completa';
 
 export function useProvasCompletas(habilitado: boolean) {
   const supabase = createClient();
@@ -23,8 +23,8 @@ export function useIniciarProvaCompleta() {
   const supabase = createClient();
 
   return useMutation({
-    mutationFn: async (provaId: string) => {
-      const { data, error } = await supabase.rpc('iniciar_prova_completa', { p_prova_id: provaId });
+    mutationFn: async ({ provaId, idioma }: { provaId: string; idioma?: Idioma }) => {
+      const { data, error } = await supabase.rpc('iniciar_prova_completa', { p_prova_id: provaId, p_idioma: idioma });
       if (error) throw error;
       return novaProvaCompletaSchema.parse(data);
     },

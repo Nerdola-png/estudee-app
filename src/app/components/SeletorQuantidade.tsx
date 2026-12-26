@@ -67,7 +67,7 @@ export function SeletorQuantidade({ cota, value, onChange }: SeletorQuantidadePr
         )}
       </div>
 
-      <p className={`text-xs ${passaDoMaximo || abaixoDoMinimo ? 'text-red-400' : 'text-muted'}`} role={passaDoMaximo || abaixoDoMinimo ? 'alert' : undefined}>
+      <p className={`text-xs ${passaDoMaximo || abaixoDoMinimo ? 'text-red-500' : 'text-muted'}`} role={passaDoMaximo || abaixoDoMinimo ? 'alert' : undefined}>
         {maximo < MINIMO_QUESTOES
           ? 'Não há questões suficientes para um simulado nesta semana.'
           : passaDoMaximo

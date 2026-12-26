@@ -1,5 +1,7 @@
 'use client';
 
+import { MapPin } from 'lucide-react';
+import { Secao } from './Secao';
 import { useEffect } from 'react';
 import { useFormContext } from 'react-hook-form';
 import { Field } from '@/app/components/Field';
@@ -65,11 +67,7 @@ export function LocalizacaoSection({
   };
 
   return (
-    <section className="rounded-2xl border border-border bg-surface p-5 md:p-7">
-      <h2 className="mb-1 text-xl font-semibold text-text-base">Localização</h2>
-      <p className="mb-6 text-sm leading-6 text-muted">
-        Informe o estado e o município onde você mora.
-      </p>
+    <Secao Icone={MapPin} titulo="Localização" descricao="Estado e município onde você mora.">
 
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Estado" error={errors.uf?.message}>
@@ -112,7 +110,7 @@ export function LocalizacaoSection({
       {municipios.error && (
         <div
           role="alert"
-          className="mt-4 rounded-lg border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-300"
+          className="mt-4 rounded-lg border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-500"
         >
           Não foi possível carregar os municípios do IBGE.{' '}
           <button
@@ -124,10 +122,6 @@ export function LocalizacaoSection({
           </button>
         </div>
       )}
-
-      <p className="mt-4 text-xs text-muted">
-        A lista de municípios é carregada automaticamente do IBGE.
-      </p>
-    </section>
+    </Secao>
   );
 }

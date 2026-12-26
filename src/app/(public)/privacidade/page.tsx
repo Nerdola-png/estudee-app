@@ -16,7 +16,7 @@ export default function PrivacidadePage() {
         <div className="mt-8 space-y-7 text-sm leading-7 text-muted">
           <section>
             <h2 className="text-lg font-semibold text-text-base">1. Dados tratados</h2>
-            <p>A conta pode incluir nome, e-mail, cidade, estado, telefone, concurso-alvo e foto de perfil. O usuário também pode informar UF e município (pelo código IBGE) no perfil. A plataforma registra respostas, resultados e tempo ativo dos simulados. Enquanto você usa o site conectado, registramos também a data e a hora do seu último acesso (só a mais recente), para saber quantas pessoas estão online.</p>
+            <p>A conta pode incluir nome, e-mail, cidade, estado, telefone, concurso-alvo e foto de perfil. O usuário também pode informar UF e município (pelo código IBGE) no perfil. A plataforma registra respostas, resultados e tempo ativo dos simulados. Enquanto você usa o site conectado, registramos também a data e a hora do seu último acesso (só a mais recente), para saber quantas pessoas estão online. Se você reportar um erro em uma questão, guardamos o relato ligado à sua conta; ao excluir a conta, o relato continua, sem a sua identificação.</p>
           </section>
           <section>
             <h2 className="text-lg font-semibold text-text-base">2. Finalidades</h2>
@@ -37,7 +37,7 @@ export default function PrivacidadePage() {
             <p>Usamos apenas cookies essenciais ao funcionamento do site. Eles não são usados para publicidade nem para acompanhar sua navegação em outros sites:</p>
             <ul className="mt-2 list-disc space-y-1 pl-5">
               <li><strong className="text-text-base">Sessão de login</strong> (Supabase, nome iniciado por <code>sb-</code>): mantém você conectado; dura enquanto a sessão estiver ativa.</li>
-              <li><strong className="text-text-base">estudee-tema</strong>: lembra se você prefere o tema claro, escuro ou automático; dura 1 ano e só é criado quando você escolhe um tema.</li>
+              <li><strong className="text-text-base">estudee-tema</strong>: lembra se você prefere o tema claro ou escuro; dura 1 ano e só é criado quando você escolhe um tema.</li>
               <li><strong className="text-text-base">estudee-cookies</strong>: lembra que você viu o aviso de cookies; dura 1 ano.</li>
             </ul>
             <p className="mt-2">Se passarmos a usar cookies de análise ou publicidade, pediremos seu consentimento antes, com a opção de recusar.</p>

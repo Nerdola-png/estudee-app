@@ -4,13 +4,12 @@ import { useSyncExternalStore } from 'react';
 import {
   EVENTO_TEMA,
   aplicarTema,
-  lerPreferenciaTema,
-  type PreferenciaTema,
+  lerTema,
+  type Tema,
 } from '@/lib/tema';
 
-const OPCOES: { valor: PreferenciaTema; rotulo: string }[] = [
+const OPCOES: { valor: Tema; rotulo: string }[] = [
   { valor: 'claro', rotulo: 'Tema claro' },
-  { valor: 'auto', rotulo: 'Tema automático (segue o sistema)' },
   { valor: 'escuro', rotulo: 'Tema escuro' },
 ];
 
@@ -19,7 +18,7 @@ function assinar(callback: () => void) {
   return () => window.removeEventListener(EVENTO_TEMA, callback);
 }
 
-function Icone({ valor }: { valor: PreferenciaTema }) {
+function Icone({ valor }: { valor: Tema }) {
   const traco = { fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round' } as const;
   if (valor === 'claro') {
     return (
@@ -29,23 +28,16 @@ function Icone({ valor }: { valor: PreferenciaTema }) {
       </svg>
     );
   }
-  if (valor === 'escuro') {
-    return (
-      <svg viewBox="0 0 24 24" className="size-4" aria-hidden="true" {...traco}>
-        <path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10z" />
-      </svg>
-    );
-  }
   return (
     <svg viewBox="0 0 24 24" className="size-4" aria-hidden="true" {...traco}>
-      <rect x="3" y="4" width="18" height="12" rx="2" />
-      <path d="M8 20h8M12 16v4" />
+      <path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10z" />
     </svg>
   );
 }
 
 export function ThemeToggle({ className = '' }: { className?: string }) {
-  const pref = useSyncExternalStore(assinar, lerPreferenciaTema, () => 'auto' as PreferenciaTema);
+  // No servidor ainda não se sabe o tema: nenhum botão marcado até o navegador assumir.
+  const tema = useSyncExternalStore<Tema | null>(assinar, lerTema, () => null);
 
   return (
     <div role="group" aria-label="Tema do site" className={`inline-flex rounded-lg border border-border bg-surface p-0.5 ${className}`}>
@@ -55,10 +47,10 @@ export function ThemeToggle({ className = '' }: { className?: string }) {
           type="button"
           title={rotulo}
           aria-label={rotulo}
-          aria-pressed={pref === valor}
+          aria-pressed={tema === valor}
           onClick={() => aplicarTema(valor)}
           className={`flex size-8 items-center justify-center rounded-md transition-colors ${
-            pref === valor ? 'bg-accent text-bg' : 'text-muted hover:text-text-base'
+            tema === valor ? 'bg-accent text-bg' : 'text-muted hover:text-text-base'
           }`}
         >
           <Icone valor={valor} />

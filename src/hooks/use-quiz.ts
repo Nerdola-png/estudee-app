@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { z } from 'zod';
 import { createClient } from '@/lib/supabase/client';
 import { imagemSchema } from '@/schema/imagem';
+import { opcoesDeCargo } from '@/lib/cargos';
 import { COTA_QUERY_KEY } from '@/hooks/use-cota';
 
 const alternativaSchema = z.object({
@@ -61,6 +62,8 @@ const sessaoSchema = z.object({
   questoes: z.array(questaoSessaoSchema),
 });
 
+const corporacoesSchema = z.array(z.object({ corporacao: z.string(), estado: z.string().nullable().transform((v) => v ?? '') }));
+
 const novaSessaoSchema = z.object({
   sessao_id: z.string().uuid(),
   total_questoes: z.number().int(),
@@ -79,19 +82,22 @@ export function useOpcoesSimulado() {
   return useQuery({
     queryKey: ['opcoes-simulado'],
     queryFn: async () => {
-      const [bancasResult, materiasResult, vestibularesResult] = await Promise.all([
+      const [bancasResult, materiasResult, vestibularesResult, corporacoesResult] = await Promise.all([
         supabase.from('bancas').select('id,nome').order('nome'),
         supabase.from('materias').select('id,nome').order('nome'),
         supabase.rpc('listar_vestibulares'),
+        supabase.rpc('listar_corporacoes'),
       ]);
 
       if (bancasResult.error) throw bancasResult.error;
       if (materiasResult.error) throw materiasResult.error;
       if (vestibularesResult.error) throw vestibularesResult.error;
+      if (corporacoesResult.error) throw corporacoesResult.error;
 
       return {
         bancas: bancasResult.data,
         materias: materiasResult.data,
+        cargos: opcoesDeCargo(corporacoesSchema.parse(corporacoesResult.data)),
         vestibulares: vestibularesResult.data.map((sigla) => ({ id: sigla, nome: `Vestibular ${sigla}` })),
       };
     },
@@ -108,6 +114,7 @@ export function useIniciarSessao() {
       bancaIds: number[];
       materiaIds: number[];
       vestibulares: string[];
+      cargos: string[];
       mostrarGabaritoAgora?: boolean;
     }) => {
       const { data, error } = await supabase.rpc('iniciar_sessao', {
@@ -115,6 +122,7 @@ export function useIniciarSessao() {
         p_banca_ids: input.bancaIds.length > 0 ? input.bancaIds : undefined,
         p_materia_ids: input.materiaIds.length > 0 ? input.materiaIds : undefined,
         p_vestibulares: input.vestibulares.length > 0 ? input.vestibulares : undefined,
+        p_cargos: input.cargos.length > 0 ? input.cargos : undefined,
         p_mostrar_gabarito_agora: input.mostrarGabaritoAgora ?? true,
       });
 

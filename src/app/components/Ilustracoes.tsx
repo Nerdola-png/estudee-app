@@ -166,3 +166,139 @@ export function PassoResultado({ className = '' }: IconeProps) {
     </svg>
   );
 }
+
+// --- Painel do aluno ---
+
+// Cartão-resposta sobre uma pilha de livros, com lápis flutuando.
+export function IlustracaoEstudo({ className = '' }: IconeProps) {
+  return (
+    <svg viewBox="0 0 260 190" className={className} aria-hidden="true">
+      <circle cx="140" cy="92" r="78" className="fill-accent/10 motion-safe:animate-brilho" />
+      <rect x="52" y="160" width="160" height="16" rx="4" className="fill-surface2 stroke-border" strokeWidth="2" />
+      <rect x="66" y="144" width="140" height="16" rx="4" className="fill-accent/30 stroke-accent" strokeWidth="2" />
+      <rect x="60" y="128" width="134" height="16" rx="4" className="fill-surface2 stroke-border" strokeWidth="2" />
+      <g className="motion-safe:animate-flutuar">
+        <rect x="84" y="18" width="94" height="106" rx="8" className="fill-surface stroke-border" strokeWidth="2" />
+        <rect x="98" y="30" width="54" height="6" rx="3" className="fill-accent" />
+        {[52, 70, 88, 106].map((y, linha) => (
+          <g key={y}>
+            {[104, 122, 140, 158].map((x, coluna) => (
+              <circle key={x} cx={x} cy={y} r="5" className={coluna === [1, 3, 0, 2][linha] ? 'fill-green stroke-green' : 'fill-none stroke-border'} strokeWidth="1.8" />
+            ))}
+          </g>
+        ))}
+      </g>
+      <g className="motion-safe:animate-flutuar [animation-delay:-3s]">
+        <path d="M196 96l26-62 12 5-26 62-12 9z" className="fill-accent" />
+        <path d="M222 34l3-7a4 4 0 0 1 5-2l4 2a4 4 0 0 1 2 5l-2 7z" className="fill-text-base" />
+        <path d="M196 96l12 5-12 9z" className="fill-muted" />
+      </g>
+      <path d="M46 46v14M39 53h14" className="stroke-accent motion-safe:animate-brilho" strokeWidth="3" strokeLinecap="round" />
+      <path d="M226 128v10M221 133h10" className="stroke-green motion-safe:animate-brilho [animation-delay:-2s]" strokeWidth="3" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+export function IconeRelogio({ className = '' }: IconeProps) {
+  return (
+    <svg viewBox="0 0 48 48" className={className} aria-hidden="true" {...TRACO}>
+      <circle cx="24" cy="24" r="17" />
+      <path d="M24 13v11l8 5" className="motion-safe:animate-brilho" />
+    </svg>
+  );
+}
+
+export function IconeCronometro({ className = '' }: IconeProps) {
+  return (
+    <svg viewBox="0 0 48 48" className={className} aria-hidden="true" {...TRACO}>
+      <circle cx="24" cy="27" r="15" />
+      <path d="M19 6h10M24 6v6M37 13l3-3" />
+      <path d="M24 27l6-7" className="motion-safe:animate-brilho" />
+    </svg>
+  );
+}
+
+export function IconeConcluido({ className = '' }: IconeProps) {
+  return (
+    <svg viewBox="0 0 48 48" className={className} aria-hidden="true" {...TRACO}>
+      <rect x="10" y="9" width="28" height="33" rx="4" />
+      <path d="M18 9V6h12v3" />
+      <path d="M17 26l5 5 9-10" className="motion-safe:animate-brilho" />
+    </svg>
+  );
+}
+
+export function IconeTrofeu({ className = '' }: IconeProps) {
+  return (
+    <svg viewBox="0 0 48 48" className={className} aria-hidden="true" {...TRACO}>
+      <path d="M15 7h18v12a9 9 0 0 1-18 0V7zM15 11H8c0 7 3 10 8 10M33 11h7c0 7-3 10-8 10M24 28v8M16 42h16M19 36h10v6H19z" />
+      <path d="M24 12v8" className="motion-safe:animate-brilho" />
+    </svg>
+  );
+}
+
+// Barras subindo com uma linha de evolução, para a tela de estatísticas.
+export function IlustracaoDesempenho({ className = '' }: IconeProps) {
+  return (
+    <svg viewBox="0 0 260 160" className={className} aria-hidden="true">
+      <circle cx="132" cy="80" r="68" className="fill-accent/10 motion-safe:animate-brilho" />
+      <path d="M30 142h200" className="stroke-border" strokeWidth="3" strokeLinecap="round" />
+      {[[48, 98, 44], [88, 80, 62], [128, 90, 52], [168, 56, 86]].map(([x, y, h], i) => (
+        <rect key={x} x={x} y={y} width="26" height={h} rx="5" style={{ animationDelay: `${i * -0.5}s` }} className={`origin-bottom [transform-box:fill-box] motion-safe:animate-crescer ${i === 3 ? 'fill-accent' : 'fill-surface2 stroke-border'}`} strokeWidth="2" />
+      ))}
+      <g className="motion-safe:animate-flutuar">
+        <path d="M50 76l48-22 40 12 52-40" className="fill-none stroke-green" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
+        {[[50, 76], [98, 54], [138, 66], [190, 26]].map(([x, y]) => (
+          <circle key={x} cx={x} cy={y} r="6" className="fill-surface stroke-green" strokeWidth="3" />
+        ))}
+      </g>
+      <path d="M222 56v12M216 62h12" className="stroke-accent motion-safe:animate-brilho [animation-delay:-2s]" strokeWidth="3" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+// Carteirinha do aluno, para a tela de perfil.
+export function IlustracaoPerfil({ className = '' }: IconeProps) {
+  return (
+    <svg viewBox="0 0 260 160" className={className} aria-hidden="true">
+      <circle cx="132" cy="80" r="68" className="fill-accent/10 motion-safe:animate-brilho" />
+      <g className="motion-safe:animate-flutuar">
+        <rect x="52" y="34" width="156" height="98" rx="12" className="fill-surface stroke-border" strokeWidth="2" />
+        <rect x="112" y="24" width="36" height="18" rx="5" className="fill-accent" />
+        <circle cx="90" cy="76" r="20" className="fill-accent/25 stroke-accent" strokeWidth="2" />
+        <circle cx="90" cy="70" r="7" className="fill-accent" />
+        <path d="M77 89c3-8 23-8 26 0" className="fill-accent" />
+        <rect x="122" y="62" width="68" height="8" rx="4" className="fill-text-base" />
+        <rect x="122" y="78" width="48" height="6" rx="3" className="fill-border" />
+        <rect x="122" y="90" width="58" height="6" rx="3" className="fill-border" />
+        <rect x="70" y="111" width="120" height="7" rx="3.5" className="fill-surface2" />
+        <rect x="70" y="111" width="82" height="7" rx="3.5" className="origin-left [transform-box:fill-box] fill-green motion-safe:animate-preencher" />
+      </g>
+      <g className="motion-safe:animate-flutuar [animation-delay:-3s]">
+        <circle cx="206" cy="42" r="16" className="fill-green" />
+        <path d="M199 42l5 5 9-10" className="fill-none stroke-surface" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
+      </g>
+      <path d="M40 46v12M34 52h12" className="stroke-accent motion-safe:animate-brilho" strokeWidth="3" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+// Alvo com o lápis chegando ao centro, para a tela de novo simulado.
+export function IlustracaoFoco({ className = '' }: IconeProps) {
+  return (
+    <svg viewBox="0 0 260 160" className={className} aria-hidden="true">
+      <circle cx="124" cy="82" r="68" className="fill-accent/10 motion-safe:animate-brilho" />
+      <circle cx="124" cy="82" r="56" className="fill-surface stroke-border" strokeWidth="2" />
+      <circle cx="124" cy="82" r="38" className="fill-accent/25 stroke-accent" strokeWidth="2" />
+      <circle cx="124" cy="82" r="20" className="fill-surface stroke-border" strokeWidth="2" />
+      <circle cx="124" cy="82" r="7" className="fill-green" />
+      <g className="motion-safe:animate-flutuar">
+        <path d="M134 72l52-48 12 12-52 48-17 6z" className="fill-accent" />
+        <path d="M186 24l5-5a5 5 0 0 1 7 0l5 5a5 5 0 0 1 0 7l-5 5z" className="fill-text-base" />
+        <path d="M134 72l12 12-17 6z" className="fill-muted" />
+      </g>
+      <path d="M44 40v12M38 46h12" className="stroke-accent motion-safe:animate-brilho" strokeWidth="3" strokeLinecap="round" />
+      <path d="M212 112v10M207 117h10" className="stroke-green motion-safe:animate-brilho [animation-delay:-2s]" strokeWidth="3" strokeLinecap="round" />
+    </svg>
+  );
+}
