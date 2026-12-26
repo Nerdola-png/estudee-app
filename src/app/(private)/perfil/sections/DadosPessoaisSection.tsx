@@ -10,9 +10,36 @@ import { Input } from '@/app/components/ui/input';
 import {
   useEnviarCodigoSMS,
   useVerificarCodigoSMS,
-  useConcursos,
 } from '@/hooks/use-perfil';
 import { perfilSchema, type PerfilData } from '@/schema/perfil';
+
+// Lista fixa: as opções precisam existir já na primeira renderização, senão o select
+// não consegue mostrar o valor salvo.
+const CONCURSOS = [
+  { id: 'federal', nome: 'Concursos Federais' },
+  { id: 'estadual', nome: 'Concursos Estaduais' },
+  { id: 'municipal', nome: 'Concursos Municipais' },
+  { id: 'vestibular', nome: 'Vestibulares' },
+  { id: 'oab', nome: 'OAB' },
+  { id: 'enem', nome: 'Enem' },
+  { id: 'fuvest', nome: 'Fuvest' },
+  { id: 'unicamp', nome: 'Unicamp' },
+  { id: 'ita', nome: 'ITA' },
+  { id: 'ime', nome: 'IME' },
+  { id: 'bb', nome: 'Banco do Brasil' },
+  { id: 'caixa', nome: 'Caixa Econômica' },
+  { id: 'bndes', nome: 'BNDES' },
+  { id: 'ibama', nome: 'IBAMA' },
+  { id: 'icmbio', nome: 'ICMBio' },
+  { id: 'pf', nome: 'Polícia Federal' },
+  { id: 'prf', nome: 'Polícia Rodoviária Federal' },
+  { id: 'receita', nome: 'Receita Federal' },
+  { id: 'fiscal', nome: 'Fiscal Tributário' },
+  { id: 'magisterio', nome: 'Magistério' },
+  { id: 'saude', nome: 'Área da Saúde' },
+  { id: 'ti', nome: 'Tecnologia da Informação' },
+  { id: 'outro', nome: 'Outro' },
+];
 
 interface DadosPessoaisSectionProps {
   telefoneInicial: string;
@@ -37,7 +64,6 @@ export function DadosPessoaisSection({
 
   const enviarCodigoSMS = useEnviarCodigoSMS();
   const verificarCodigoSMS = useVerificarCodigoSMS();
-  const concursos = useConcursos();
 
   const handleEditarTelefone = () => {
     setMostrarInputTelefone(true);
@@ -188,7 +214,7 @@ export function DadosPessoaisSection({
             className="h-11 w-full rounded-xl border border-border bg-bg/60 px-3 text-sm text-text-base outline-none focus-visible:ring-2 focus-visible:ring-accent"
           >
             <option value="">Selecione o concurso alvo</option>
-            {concursos.data?.map((concurso) => (
+            {CONCURSOS.map((concurso) => (
               <option key={concurso.id} value={concurso.id}>
                 {concurso.nome}
               </option>

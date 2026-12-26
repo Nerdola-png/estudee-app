@@ -9,6 +9,7 @@ export const provaCompletaSchema = z.object({
   total_questoes: z.number().int(),
   duracao_minutos: z.number().int(),
   idiomas: z.boolean(),
+  categoria: z.string().optional(),
 });
 
 export const provasCompletasSchema = z.array(provaCompletaSchema);

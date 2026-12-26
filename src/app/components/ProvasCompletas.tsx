@@ -7,6 +7,7 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useIniciarProvaCompleta, useProvasCompletas } from '@/hooks/use-prova-completa';
 import type { Idioma } from '@/schema/prova-completa';
+import { NOME_DO_TIPO, type TipoSimulado } from '@/schema/simulado';
 
 const IDIOMAS: { valor: Idioma; nome: string }[] = [
   { valor: 'ingles', nome: 'Inglês' },
@@ -21,11 +22,13 @@ function formatarDuracao(minutos: number) {
 }
 
 // Simular uma prova inteira: exclusivo dos planos pagos, não consome a cota semanal.
-export function ProvasCompletas({ plano }: { plano: string }) {
+export function ProvasCompletas({ plano, tipo }: { plano: string; tipo: TipoSimulado | null }) {
   const router = useRouter();
   const pago = plano !== 'gratuito';
-  const { data: provas, error, isPending } = useProvasCompletas(pago);
+  const { data: todas, error, isPending } = useProvasCompletas(pago);
   const iniciar = useIniciarProvaCompleta();
+  // Sem tipo (link direto do painel), mostra todas.
+  const provas = tipo ? todas?.filter((prova) => prova.categoria === tipo) : todas;
   const [busca, setBusca] = useState('');
   const provaDoLink = useSearchParams().get('prova');
   const [escolhida, setEscolhida] = useState<string | null>(provaDoLink || null);
@@ -59,11 +62,11 @@ export function ProvasCompletas({ plano }: { plano: string }) {
           </p>
         ) : isPending ? (
           <p className="text-sm text-muted">Carregando provas…</p>
-        ) : error ? (
+        ) : error || !provas ? (
           <p role="alert" className="text-sm text-red-500">Não foi possível carregar as provas.</p>
         ) : provas.length === 0 ? (
           <p className="text-sm text-muted">
-            Ainda não há provas completas disponíveis. Elas aparecem aqui assim que todas as questões da prova estiverem cadastradas.
+            Ainda não há provas completas {tipo ? `de ${NOME_DO_TIPO[tipo]}` : ''} disponíveis. Elas aparecem aqui assim que todas as questões da prova estiverem cadastradas.
           </p>
         ) : (
           <>

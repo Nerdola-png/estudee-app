@@ -364,7 +364,7 @@ isOneToOne: false
 { Args: { "p_prova_id": string,"p_idioma"?: string }; Returns: Json
                            },
 "iniciar_sessao":
-{ Args: { "p_banca_ids"?: (number)[],"p_cargos"?: (string)[],"p_materia_ids"?: (number)[],"p_mostrar_gabarito_agora"?: boolean,"p_total_questoes": number,"p_vestibulares"?: (string)[] }; Returns: Json
+{ Args: { "p_banca_ids"?: (number)[],"p_cargos"?: (string)[],"p_categoria"?: string,"p_exames"?: (string)[],"p_idioma"?: string,"p_materia_ids"?: (number)[],"p_mostrar_gabarito_agora"?: boolean,"p_total_questoes": number,"p_vestibulares"?: (string)[] }; Returns: Json
                            },
 "excluir_minha_conta":
 { Args: Record<PropertyKey, never>; Returns: undefined
@@ -377,6 +377,9 @@ isOneToOne: false
                            },
 "listar_corporacoes":
 { Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"listar_opcoes_simulado":
+{ Args: { "p_categoria": string }; Returns: Json
                            },
 "listar_vestibulares":
 { Args: Record<PropertyKey, never>; Returns: (string)[]

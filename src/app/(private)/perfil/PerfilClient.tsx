@@ -12,7 +12,7 @@ import { AvatarSection } from './sections/AvatarSection';
 import { PlanoSection } from './sections/PlanoSection';
 import { ExcluirContaSection } from './sections/ExcluirContaSection';
 import { Button } from '@/app/components/ui/button';
-import { useSalvarPerfil } from '@/hooks/use-perfil';
+import { useMunicipiosIBGE, useSalvarPerfil } from '@/hooks/use-perfil';
 import { perfilSchema } from '@/schema/perfil';
 
 type PerfilInicial = {
@@ -50,12 +50,21 @@ export function PerfilClient({ perfil, email, plano }: PerfilClientProps) {
   });
 
   const { handleSubmit, formState } = methods;
+  // Mesma consulta da seção de localização (fica em cache): dá o nome do município escolhido.
+  const municipios = useMunicipiosIBGE(methods.watch('uf'));
 
   const onSubmit = async (data: NonNullable<typeof methods.formState.defaultValues>) => {
     setSalvo(false);
 
+    // A barra lateral mostra `cidade` e `estado`, preenchidos no cadastro: acompanham a escolha.
+    const cidade = data.municipio_ibge
+      ? municipios.data?.find((item) => String(item.id) === data.municipio_ibge)?.nome
+      : '';
+    const local = data.uf && cidade !== undefined ? { cidade, estado: data.uf } : {};
+
     try {
       await salvarPerfil.mutateAsync({
+        ...local,
         telefone: data.telefone || null,
         concurso_alvo: data.concurso_alvo || null,
         uf: data.uf || null,

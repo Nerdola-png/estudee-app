@@ -3,7 +3,7 @@
 import { MapPin } from 'lucide-react';
 import { Secao } from './Secao';
 import { useEffect } from 'react';
-import { useFormContext } from 'react-hook-form';
+import { useController, useFormContext } from 'react-hook-form';
 import { Field } from '@/app/components/Field';
 import { useMunicipiosIBGE } from '@/hooks/use-perfil';
 import { type PerfilData } from '@/schema/perfil';
@@ -58,6 +58,9 @@ export function LocalizacaoSection({
   const municipioSelecionado = watch('municipio_ibge') ?? municipioIbgeInicial;
 
   const municipios = useMunicipiosIBGE(uf);
+  // Controlado: a lista chega do IBGE depois da tela, e o município salvo precisa ser
+  // selecionado quando as opções aparecerem.
+  const { field: municipio } = useController<PerfilData, 'municipio_ibge'>({ name: 'municipio_ibge' });
 
   // Limpar município quando UF mudar para evitar incompatibilidade
   const handleUfChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
@@ -87,7 +90,8 @@ export function LocalizacaoSection({
 
         <Field label="Município (IBGE)" error={errors.municipio_ibge?.message}>
           <select
-            {...register('municipio_ibge')}
+            {...municipio}
+            value={municipios.data ? (municipio.value ?? '') : ''}
             disabled={!uf || municipios.isPending || Boolean(municipios.error)}
             className="h-11 w-full rounded-xl border border-border bg-bg/60 px-3 text-sm text-text-base outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-60"
           >

@@ -48,6 +48,8 @@ Lacunas do schema para esse foco: `carreiras` e `cargos` só têm `nome` e `slug
 
 `/filtros` → `/estudar?sessao=<uuid>` → `/resultado?sessao=<uuid>`
 
+**Novo simulado em etapas (26/12):** `/filtros` pergunta primeiro o que estudar (`?tipo=concurso|vestibular|enem|exame`) e só então mostra os filtros daquele tipo; o sorteio (`iniciar_sessao.p_categoria`) e as provas completas ficam limitados à escolha. A categoria vem de `categoria_questao(foco, cargo_id)`: todo foco que não é concurso nem vestibular é exame nacional. Migration `20261226120000`.
+
 - `/estudar` **é** a tela do simulado (não existe `/simulado`).
 - Sem `?sessao=`, `/estudar` retoma a sessão em andamento (`obter_sessao_em_andamento`) ou orienta a criar uma nova.
 - Rotas privadas: `/dashboard`, `/estudar`, `/filtros`, `/resultado`, `/perfil`, `/estatisticas`, `/checkout/premium`, `/auth/reset-password`, `/criadores` (só administradores).

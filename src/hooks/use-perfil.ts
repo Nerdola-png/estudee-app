@@ -324,39 +324,3 @@ export function useRedefinirSenha() {
     },
   });
 }
-
-// --- Hook para obter opções de concursos (mock - pode ser expandido para API) ---
-export function useConcursos() {
-  return useQuery({
-    queryKey: ['concursos'],
-    staleTime: 24 * 60 * 60 * 1000, // 24 horas
-    queryFn: async () => {
-      // Lista de concursos comuns (pode ser expandida para API externa)
-      return [
-        { id: 'federal', nome: 'Concursos Federais' },
-        { id: 'estadual', nome: 'Concursos Estaduais' },
-        { id: 'municipal', nome: 'Concursos Municipais' },
-        { id: 'vestibular', nome: 'Vestibulares' },
-        { id: 'oab', nome: 'OAB' },
-        { id: 'enem', nome: 'Enem' },
-        { id: 'fuvest', nome: 'Fuvest' },
-        { id: 'unicamp', nome: 'Unicamp' },
-        { id: 'ita', nome: 'ITA' },
-        { id: 'ime', nome: 'IME' },
-        { id: 'bb', nome: 'Banco do Brasil' },
-        { id: 'caixa', nome: 'Caixa Econômica' },
-        { id: 'bndes', nome: 'BNDES' },
-        { id: 'ibama', nome: 'IBAMA' },
-        { id: 'icmbio', nome: 'ICMBio' },
-        { id: 'pf', nome: 'Polícia Federal' },
-        { id: 'prf', nome: 'Polícia Rodoviária Federal' },
-        { id: 'receita', nome: 'Receita Federal' },
-        { id: 'fiscal', nome: 'Fiscal Tributário' },
-        { id: 'magisterio', nome: 'Magistério' },
-        { id: 'saude', nome: 'Área da Saúde' },
-        { id: 'ti', nome: 'Tecnologia da Informação' },
-        { id: 'outro', nome: 'Outro' },
-      ];
-    },
-  });
-}

@@ -5,6 +5,8 @@ import { z } from 'zod';
 import { createClient } from '@/lib/supabase/client';
 import { imagemSchema } from '@/schema/imagem';
 import { opcoesDeCargo } from '@/lib/cargos';
+import { opcoesSimuladoSchema, type TipoSimulado } from '@/schema/simulado';
+import type { Idioma } from '@/schema/prova-completa';
 import { COTA_QUERY_KEY } from '@/hooks/use-cota';
 
 const alternativaSchema = z.object({
@@ -62,8 +64,6 @@ const sessaoSchema = z.object({
   questoes: z.array(questaoSessaoSchema),
 });
 
-const corporacoesSchema = z.array(z.object({ corporacao: z.string(), estado: z.string().nullable().transform((v) => v ?? '') }));
-
 const novaSessaoSchema = z.object({
   sessao_id: z.string().uuid(),
   total_questoes: z.number().int(),
@@ -76,29 +76,23 @@ const respostaSchema = resultadoSchema.extend({
 export type QuestaoSessao = z.infer<typeof questaoSessaoSchema>;
 export type ResultadoResposta = z.infer<typeof respostaSchema>;
 
-export function useOpcoesSimulado() {
+export function useOpcoesSimulado(tipo: TipoSimulado | null) {
   const supabase = createClient();
 
   return useQuery({
-    queryKey: ['opcoes-simulado'],
+    queryKey: ['opcoes-simulado', tipo],
+    enabled: tipo !== null,
     queryFn: async () => {
-      const [bancasResult, materiasResult, vestibularesResult, corporacoesResult] = await Promise.all([
-        supabase.from('bancas').select('id,nome').order('nome'),
-        supabase.from('materias').select('id,nome').order('nome'),
-        supabase.rpc('listar_vestibulares'),
-        supabase.rpc('listar_corporacoes'),
-      ]);
-
-      if (bancasResult.error) throw bancasResult.error;
-      if (materiasResult.error) throw materiasResult.error;
-      if (vestibularesResult.error) throw vestibularesResult.error;
-      if (corporacoesResult.error) throw corporacoesResult.error;
+      const { data, error } = await supabase.rpc('listar_opcoes_simulado', { p_categoria: tipo ?? '' });
+      if (error) throw error;
+      const opcoes = opcoesSimuladoSchema.parse(data);
 
       return {
-        bancas: bancasResult.data,
-        materias: materiasResult.data,
-        cargos: opcoesDeCargo(corporacoesSchema.parse(corporacoesResult.data)),
-        vestibulares: vestibularesResult.data.map((sigla) => ({ id: sigla, nome: `Vestibular ${sigla}` })),
+        bancas: opcoes.bancas,
+        materias: opcoes.materias,
+        cargos: opcoesDeCargo(opcoes.corporacoes),
+        vestibulares: opcoes.vestibulares.map((sigla) => ({ id: sigla, nome: `Vestibular ${sigla}` })),
+        exames: opcoes.exames,
       };
     },
     staleTime: 5 * 60 * 1000,
@@ -110,7 +104,10 @@ export function useIniciarSessao() {
 
   return useMutation({
     mutationFn: async (input: {
+      tipo: TipoSimulado;
       totalQuestoes: number;
+      exames: string[];
+      idioma?: Idioma;
       bancaIds: number[];
       materiaIds: number[];
       vestibulares: string[];
@@ -119,6 +116,9 @@ export function useIniciarSessao() {
     }) => {
       const { data, error } = await supabase.rpc('iniciar_sessao', {
         p_total_questoes: input.totalQuestoes,
+        p_categoria: input.tipo,
+        p_exames: input.exames.length > 0 ? input.exames : undefined,
+        p_idioma: input.idioma,
         p_banca_ids: input.bancaIds.length > 0 ? input.bancaIds : undefined,
         p_materia_ids: input.materiaIds.length > 0 ? input.materiaIds : undefined,
         p_vestibulares: input.vestibulares.length > 0 ? input.vestibulares : undefined,
