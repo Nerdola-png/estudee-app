@@ -70,11 +70,11 @@ begin
     raise exception 'Authenticated users can execute inicio_semana_atual.';
   end if;
 
-  if has_function_privilege('anon', 'public.iniciar_prova_completa(uuid)', 'EXECUTE') or has_function_privilege('anon', 'public.listar_provas_completas()', 'EXECUTE') then
+  if has_function_privilege('anon', 'public.iniciar_prova_completa(uuid,text)', 'EXECUTE') or has_function_privilege('anon', 'public.listar_provas_completas()', 'EXECUTE') then
     raise exception 'Anonymous users can execute prova completa functions.';
   end if;
 
-  if not has_function_privilege('authenticated', 'public.iniciar_prova_completa(uuid)', 'EXECUTE') or not has_function_privilege('authenticated', 'public.listar_provas_completas()', 'EXECUTE') then
+  if not has_function_privilege('authenticated', 'public.iniciar_prova_completa(uuid,text)', 'EXECUTE') or not has_function_privilege('authenticated', 'public.listar_provas_completas()', 'EXECUTE') then
     raise exception 'Authenticated users cannot execute prova completa functions.';
   end if;
 

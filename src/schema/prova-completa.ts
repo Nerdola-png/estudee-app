@@ -8,6 +8,7 @@ export const provaCompletaSchema = z.object({
   estado: z.string().nullable(),
   total_questoes: z.number().int(),
   duracao_minutos: z.number().int(),
+  idiomas: z.boolean(),
 });
 
 export const provasCompletasSchema = z.array(provaCompletaSchema);
@@ -18,4 +19,5 @@ export const novaProvaCompletaSchema = z.object({
   prazo_fim: z.string(),
 });
 
+export type Idioma = 'ingles' | 'espanhol';
 export type ProvaCompleta = z.infer<typeof provaCompletaSchema>;

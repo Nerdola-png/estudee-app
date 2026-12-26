@@ -44,7 +44,7 @@ const RECURSOS = [
 
 const PASSOS_PROVA = [
   { title: 'Escolha a prova', desc: 'Selecione um concurso da lista de provas completas.' },
-  { title: 'Resolva contra o relógio', desc: 'O tempo é o da prova, sem pausa. Se acabar, você é avisado e pode continuar.' },
+  { title: 'Resolva contra o relógio', desc: 'São 3 minutos por questão, sem pausa. Se acabar, você é avisado e pode continuar.' },
   { title: 'Veja o resultado', desc: 'Confira acertos por matéria e quantas respostas vieram depois do tempo.' },
 ] as const;
 
@@ -265,9 +265,9 @@ export default function EstudeeLandingPage() {
           <div>
             <Reveal>
               <div className="mb-2 text-xs font-bold uppercase tracking-widest text-accent">Prova completa</div>
-              <div className="mb-3 font-bebas text-4xl tracking-wide text-text-base">SIMULE A PROVA INTEIRA, NO TEMPO DA PROVA</div>
+              <div className="mb-3 font-bebas text-4xl tracking-wide text-text-base">SIMULE A PROVA INTEIRA, CONTRA O RELÓGIO</div>
               <p className="mb-6 text-sm leading-relaxed text-muted">
-                Para provas selecionadas, refaça todas as questões na ordem do caderno, com o cronômetro de uma prova real.
+                Para provas selecionadas, refaça todas as questões na ordem do caderno, com cronômetro de 3 minutos por questão.
               </p>
             </Reveal>
             <ol className="mb-7 space-y-4">

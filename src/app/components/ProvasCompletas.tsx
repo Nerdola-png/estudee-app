@@ -6,6 +6,12 @@ import { iconeDaProva, separarNome } from '@/app/components/prova';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useIniciarProvaCompleta, useProvasCompletas } from '@/hooks/use-prova-completa';
+import type { Idioma } from '@/schema/prova-completa';
+
+const IDIOMAS: { valor: Idioma; nome: string }[] = [
+  { valor: 'ingles', nome: 'Inglês' },
+  { valor: 'espanhol', nome: 'Espanhol' },
+];
 
 function formatarDuracao(minutos: number) {
   const h = Math.floor(minutos / 60);
@@ -25,11 +31,16 @@ export function ProvasCompletas({ plano }: { plano: string }) {
   const [escolhida, setEscolhida] = useState<string | null>(provaDoLink || null);
   const filtradas = (provas ?? []).filter((prova) => prova.nome.toLowerCase().includes(busca.trim().toLowerCase()));
   const selecionada = provas?.find((prova) => prova.id === escolhida);
+  const [idioma, setIdioma] = useState<Idioma | null>(null);
+  const faltaIdioma = Boolean(selecionada?.idiomas) && !idioma;
 
   const comecar = async () => {
-    if (!selecionada) return;
+    if (!selecionada || faltaIdioma) return;
     try {
-      const sessao = await iniciar.mutateAsync(selecionada.id);
+      const sessao = await iniciar.mutateAsync({
+        provaId: selecionada.id,
+        idioma: selecionada.idiomas ? (idioma ?? undefined) : undefined,
+      });
       router.push(`/estudar?sessao=${encodeURIComponent(sessao.sessao_id)}`);
     } catch {
       return;
@@ -52,7 +63,7 @@ export function ProvasCompletas({ plano }: { plano: string }) {
           <p role="alert" className="text-sm text-red-500">Não foi possível carregar as provas.</p>
         ) : provas.length === 0 ? (
           <p className="text-sm text-muted">
-            Ainda não há provas completas disponíveis. Elas aparecem aqui assim que todas as questões da prova e o tempo oficial estiverem cadastrados.
+            Ainda não há provas completas disponíveis. Elas aparecem aqui assim que todas as questões da prova estiverem cadastradas.
           </p>
         ) : (
           <>
@@ -101,7 +112,7 @@ export function ProvasCompletas({ plano }: { plano: string }) {
       <aside className="flex flex-col rounded-2xl border border-border bg-surface p-5">
         <h2 className="font-bebas text-2xl tracking-wide text-text-base">Simule uma prova inteira</h2>
         <p className="mt-2 text-[13px] leading-5 text-muted">
-          Todas as questões da prova, com cronômetro regressivo no tempo do edital, sem pausa e com o gabarito só no final. Não consome a sua cota semanal. O tempo é o total oficial, para referência: em algumas provas ele também inclui a discursiva ou redação.
+          Todas as questões da prova, com cronômetro regressivo de 3 minutos por questão, sem pausa e com o gabarito só no final. Não consome a sua cota semanal.
         </p>
         {selecionada ? (
           <div className="mt-4 border-t border-border pt-4">
@@ -110,6 +121,31 @@ export function ProvasCompletas({ plano }: { plano: string }) {
               <span className="font-bebas text-6xl leading-none tabular-nums text-accent">{formatarDuracao(selecionada.duracao_minutos)}</span>
               <span className="text-sm text-muted">para {selecionada.total_questoes} questões</span>
             </p>
+            {selecionada.idiomas && (
+              <fieldset className="mt-4">
+                <legend className="mb-2 text-[13px] text-muted">Língua estrangeira desta prova</legend>
+                <div className="grid grid-cols-2 gap-2">
+                  {IDIOMAS.map(({ valor, nome }) => (
+                    <label
+                      key={valor}
+                      className={`flex min-h-11 cursor-pointer items-center justify-center rounded-lg border text-sm font-semibold transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-accent ${
+                        idioma === valor ? 'border-accent bg-accent/10 text-accent' : 'border-border text-text-base hover:border-accent/50'
+                      }`}
+                    >
+                      <input
+                        type="radio"
+                        name="idioma"
+                        value={valor}
+                        checked={idioma === valor}
+                        onChange={() => setIdioma(valor)}
+                        className="sr-only"
+                      />
+                      {nome}
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+            )}
           </div>
         ) : (
           <p className="mt-4 border-t border-border pt-4 text-sm text-muted">Escolha uma prova na lista para começar.</p>
@@ -118,7 +154,7 @@ export function ProvasCompletas({ plano }: { plano: string }) {
           <button
             type="button"
             onClick={comecar}
-            disabled={!selecionada || iniciar.isPending}
+            disabled={!selecionada || faltaIdioma || iniciar.isPending}
             className="mt-auto min-h-11 w-full rounded-lg bg-accent px-5 text-sm font-semibold text-bg transition-colors hover:bg-accent2 disabled:cursor-not-allowed disabled:opacity-60"
           >
             {iniciar.isPending ? 'Preparando prova…' : 'Iniciar prova completa'}

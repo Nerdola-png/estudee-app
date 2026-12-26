@@ -361,7 +361,7 @@ isOneToOne: false
 { Args: { "p_sessao_id": string }; Returns: Json
                            },
 "iniciar_prova_completa":
-{ Args: { "p_prova_id": string }; Returns: Json
+{ Args: { "p_prova_id": string,"p_idioma"?: string }; Returns: Json
                            },
 "iniciar_sessao":
 { Args: { "p_banca_ids"?: (number)[],"p_cargos"?: (string)[],"p_materia_ids"?: (number)[],"p_mostrar_gabarito_agora"?: boolean,"p_total_questoes": number,"p_vestibulares"?: (string)[] }; Returns: Json
