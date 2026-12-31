@@ -25,19 +25,19 @@ const CATEGORIAS = [
   { Icone: IconePolicial, nome: 'Carreiras Policiais' },
   { Icone: IconeOab, nome: 'OAB' },
   { Icone: IconeExames, nome: 'Exames Nacionais' },
-  { Icone: IconeVestibular, nome: 'Vestibulares' },
+  { Icone: IconeVestibular, nome: 'ENEM e Vestibulares' },
 ] as const;
 
 const PASSOS = [
   { n: 1, Ilustracao: PassoConta, title: 'Crie sua conta', desc: 'Defina seu foco e organize sua rotina de estudo' },
   { n: 2, Ilustracao: PassoFoco, title: 'Escolha o foco', desc: 'Combine bancas, matérias e tamanho do simulado' },
-  { n: 3, Ilustracao: PassoResponder, title: 'Responda', desc: 'Corrija suas respostas e tenha acesso aos comentários' },
+  { n: 3, Ilustracao: PassoResponder, title: 'Responda', desc: 'Confira o gabarito na hora ou ao final do simulado' },
   { n: 4, Ilustracao: PassoResultado, title: 'Veja o resultado', desc: 'Acompanhe seus acertos por matéria e o tempo de estudo' },
 ] as const;
 
 const RECURSOS = [
   { icon: '🎯', title: 'Filtros de estudo', desc: 'Combine bancas, matérias e vestibulares para montar um simulado alinhado ao seu foco.' },
-  { icon: '✍️', title: 'Questões comentadas', desc: 'Veja a correção e, nas questões que já têm comentário, a explicação ao final do simulado ou em tempo real.' },
+  { icon: '✍️', title: 'Correção na hora', desc: 'Veja o gabarito logo após responder ou só ao final do simulado.' },
   { icon: '📊', title: 'Desempenho por matéria', desc: 'Acompanhe seus acertos e tempo médio a partir dos simulados finalizados.' },
   { icon: '🎓', title: 'Vestibulares', desc: 'Treine com provas de vestibulares, filtrando pela universidade que você quer.' },
 ] as const;
@@ -69,7 +69,7 @@ const PLANOS = [
   {
     nome: 'Premium',
     titulo: 'SOB CONSULTA',
-    itens: ['Tudo do plano gratuito', 'Até 250 questões por semana', 'Simulados de até 100 questões'],
+    itens: ['Tudo do plano gratuito', 'Até 250 questões por semana', 'Simulados de até 100 questões', 'Revisão do caderno de erros'],
     destaque: true,
     selo: 'Pix manual',
     href: '/checkout/premium',
@@ -131,7 +131,7 @@ export default function EstudeeLandingPage() {
           </Reveal>
           <Reveal atraso={1}>
             <h1 className="mb-5 font-bebas text-5xl leading-[0.95] tracking-wide text-text-base sm:text-6xl lg:text-7xl">
-              ENTENDA O <span className="text-accent">PORQUÊ</span> DE CADA RESPOSTA
+              TREINE COM QUESTÕES QUE <span className="text-accent">JÁ CAÍRAM</span>
             </h1>
           </Reveal>
           <Reveal atraso={2}>
@@ -155,7 +155,7 @@ export default function EstudeeLandingPage() {
               </Link>
             </div>
             <p className="text-[10px] font-medium uppercase tracking-[0.12em] text-muted sm:text-xs sm:tracking-[0.16em]">
-              Concursos Públicos · OAB · Exames Nacionais · Vestibulares
+              Concursos Públicos · OAB · Exames Nacionais · ENEM · Vestibulares
             </p>
           </Reveal>
         </div>
@@ -171,7 +171,7 @@ export default function EstudeeLandingPage() {
               <div className="rounded-xl bg-surface2 p-4 sm:p-5">
                 <p className="text-xs font-semibold uppercase tracking-wide text-muted">Questão selecionada</p>
                 <p className="mt-2 max-w-sm font-bebas text-2xl leading-tight tracking-wide text-text-base sm:text-3xl">
-                  Acompanhe suas resposta em tempo real, ou simule uma prova completa!
+                  Acompanhe suas respostas em tempo real, ou simule uma prova completa!
                 </p>
                 <div className="mt-5 space-y-2" aria-hidden="true">
                   <div className="h-2 w-full rounded bg-border" />
@@ -183,7 +183,7 @@ export default function EstudeeLandingPage() {
                   <span className="text-muted" aria-hidden="true">→</span>
                   <span className="rounded-lg border border-border px-3 py-2 text-muted">Correção</span>
                   <span className="text-muted" aria-hidden="true">→</span>
-                  <span className="rounded-lg border border-border px-3 py-2 text-muted">Comentário</span>
+                  <span className="rounded-lg border border-border px-3 py-2 text-muted">Desempenho</span>
                 </div>
               </div>
               <p className="mt-4 flex items-center gap-2 text-xs leading-relaxed text-muted">
@@ -242,7 +242,7 @@ export default function EstudeeLandingPage() {
         <Reveal>
           <div className="mb-2 text-xs font-bold uppercase tracking-widest text-accent">Recursos</div>
           <div className="mb-2 font-bebas text-4xl tracking-wide text-text-base">QUESTÕES QUE JÁ CAÍRAM, DE VÁRIAS BANCAS</div>
-          <p className="mb-10 text-sm text-muted">Um ciclo de estudo construído em torno de questões de provas anteriores, com correção imediata e comentários em um número crescente de questões.</p>
+          <p className="mb-10 text-sm text-muted">Um ciclo de estudo construído em torno de questões de provas anteriores, com correção imediata.</p>
         </Reveal>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-5 lg:grid-cols-4">
           {RECURSOS.map(({ icon, title, desc }, i) => (
@@ -373,7 +373,7 @@ export default function EstudeeLandingPage() {
           <div>
             <Logo size="md" className="mb-3 block" />
             <p className="mb-4 max-w-xs text-sm leading-relaxed text-muted">
-              Questões comentadas de provas anteriores para concursos públicos e vestibulares.
+              Questões de provas anteriores para concursos públicos, exames e vestibulares.
             </p>
             <ThemeToggle />
           </div>

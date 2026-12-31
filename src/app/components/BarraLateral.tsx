@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { ChartColumn, House, PencilLine, Settings, Wrench } from 'lucide-react';
+import { ChartColumn, House, NotebookPen, PencilLine, Settings, Wrench } from 'lucide-react';
 import { Logo } from '@/app/components/Logo';
 import { LogoutButton } from '@/app/components/LogoutButton';
 import { ThemeToggle } from '@/app/components/ThemeToggle';
@@ -21,6 +21,7 @@ export function BarraLateral({ perfil, criador, gratuito }: { perfil: PerfilDaBa
   const itens = [
     { href: '/dashboard', Icone: House, rotulo: 'Início' },
     { href: '/filtros', Icone: PencilLine, rotulo: 'Novo simulado' },
+    { href: '/caderno-de-erros', Icone: NotebookPen, rotulo: 'Caderno de erros' },
     { href: '/estatisticas', Icone: ChartColumn, rotulo: 'Estatísticas' },
     ...(criador ? [{ href: '/criadores', Icone: Wrench, rotulo: 'Criadores' }] : []),
   ];

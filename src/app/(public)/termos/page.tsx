@@ -32,7 +32,7 @@ export default function TermosPage() {
           </section>
           <section>
             <h2 className="text-lg font-semibold text-text-base">5. Conteúdo</h2>
-            <p>O comentário de cada questão é a justificativa oficial publicada pela banca examinadora ou um texto próprio da plataforma. Nem todas as questões têm comentário nesta fase. O usuário não deve copiar ou redistribuir conteúdo protegido sem autorização. Questões de concursos são utilizadas conforme a disponibilidade e os direitos aplicáveis às respectivas provas.</p>
+            <p>Algumas questões trazem comentário, que é a justificativa oficial publicada pela banca examinadora ou um texto próprio da plataforma. O comentário é um complemento e pode não estar disponível. O usuário não deve copiar ou redistribuir conteúdo protegido sem autorização. Questões de concursos são utilizadas conforme a disponibilidade e os direitos aplicáveis às respectivas provas.</p>
           </section>
           <section>
             <h2 className="text-lg font-semibold text-text-base">6. Atendimento</h2>

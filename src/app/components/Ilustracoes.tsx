@@ -302,3 +302,25 @@ export function IlustracaoFoco({ className = '' }: IconeProps) {
     </svg>
   );
 }
+
+// Caderno aberto com o erro virando acerto, para o caderno de erros.
+export function IlustracaoCaderno({ className = '' }: IconeProps) {
+  return (
+    <svg viewBox="0 0 260 160" className={className} aria-hidden="true">
+      <circle cx="130" cy="80" r="68" className="fill-accent/10 motion-safe:animate-brilho" />
+      <g className="motion-safe:animate-flutuar">
+        <rect x="56" y="30" width="148" height="104" rx="10" className="fill-surface stroke-border" strokeWidth="2" />
+        <path d="M130 30v104" className="stroke-border" strokeWidth="2" />
+        {[50, 70, 90, 110].map((y) => (
+          <path key={y} d={`M70 ${y}h46`} className="stroke-surface2" strokeWidth="6" strokeLinecap="round" />
+        ))}
+        <path d="M146 52l18 18M164 52l-18 18" className="stroke-red-500" strokeWidth="5" strokeLinecap="round" />
+        <path d="M145 104l10 10 22-24" className="fill-none stroke-green" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
+        <rect x="178" y="30" width="14" height="32" className="fill-accent" />
+        <path d="M178 62l7-7 7 7z" className="fill-surface" />
+      </g>
+      <path d="M36 44v12M30 50h12" className="stroke-accent motion-safe:animate-brilho" strokeWidth="3" strokeLinecap="round" />
+      <path d="M226 108v12M220 114h12" className="stroke-accent motion-safe:animate-brilho [animation-delay:-2s]" strokeWidth="3" strokeLinecap="round" />
+    </svg>
+  );
+}

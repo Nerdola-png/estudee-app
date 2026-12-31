@@ -19,9 +19,9 @@ import {
   SelectValue,
 } from "@/app/components/ui/select";
 import { cadastroSchema, type CadastroData } from "@/schema/cadastro";
+import { CONCURSOS } from "@/schema/perfil";
 
 const ESTADOS_BR = ["AC","AL","AP","AM","BA","CE","DF","ES","GO","MA","MT","MS","MG","PA","PB","PR","PE","PI","RJ","RN","RS","RO","RR","SC","SP","SE","TO"];
-const CONCURSOS = ["Carreiras jurídicas", "Carreiras policiais", "Carreiras bancárias", "Vestibulares e ENEM", "Outro", "Ainda não defini"];
 
 export default function CadastroPage() {
   const router = useRouter();
@@ -224,7 +224,7 @@ export default function CadastroPage() {
                 <Input
                   {...register("senha")}
                   type={showSenha ? "text" : "password"}
-                  placeholder="Mínimo 10 caracteres, com letra e número"
+                  placeholder="10 ou mais, letra e número"
                   autoComplete="new-password"
                   className="pr-11"
                 />
@@ -280,6 +280,7 @@ export default function CadastroPage() {
                 </Field>
                 <Field label="Concurso alvo">
                   <Select
+                    items={CONCURSOS.map((c) => ({ value: c.id, label: c.nome }))}
                     onValueChange={(v) =>
                       setValue("concurso_alvo", v as string)
                     }
@@ -289,7 +290,7 @@ export default function CadastroPage() {
                     </SelectTrigger>
                     <SelectContent>
                       {CONCURSOS.map((c) => (
-                        <SelectItem key={c} value={c}>{c}</SelectItem>
+                        <SelectItem key={c.id} value={c.id}>{c.nome}</SelectItem>
                       ))}
                     </SelectContent>
                   </Select>

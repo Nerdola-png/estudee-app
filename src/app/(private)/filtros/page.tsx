@@ -51,6 +51,8 @@ function NovoSimulado({ tipo }: { tipo: TipoSimulado | null }) {
   const [vestibulares, setVestibulares] = useState<string[]>([]);
   const [cargos, setCargos] = useState<string[]>([]);
   const [exames, setExames] = useState<string[]>([]);
+  const [anos, setAnos] = useState<string[]>([]);
+  const [escolaridades, setEscolaridades] = useState<string[]>([]);
   const [idioma, setIdioma] = useState<Idioma>('ingles');
   const [quantidadeEscolhida, setQuantidadeEscolhida] = useState<number | null>(null);
   const [mostrarGabaritoAgora, setMostrarGabaritoAgora] = useState(true);
@@ -75,6 +77,12 @@ function NovoSimulado({ tipo }: { tipo: TipoSimulado | null }) {
     .map((id) => opcoes?.exames.find((item) => item.id === id)?.nome)
     .filter((nome): nome is string => Boolean(nome))
     .join(', ');
+  const escolaridadeSelecionada = escolaridades
+    .map((id) => opcoes?.escolaridades.find((item) => item.id === id)?.nome)
+    .filter((nome): nome is string => Boolean(nome))
+    .join(', ');
+  // Escolaridade só faz sentido onde há mais de um nível (hoje, concursos).
+  const temEscolaridade = tipo === 'concurso' && (opcoes?.escolaridades.length ?? 0) > 1;
   const quantidade = quantidadeEscolhida ?? Math.min(20, cota?.maximo_agora ?? 20);
   const quantidadeValida = Boolean(cota) && Number.isInteger(quantidade) && quantidade >= MINIMO_QUESTOES && quantidade <= (cota?.maximo_agora ?? 0);
   const configuracao = [
@@ -85,7 +93,9 @@ function NovoSimulado({ tipo }: { tipo: TipoSimulado | null }) {
     { rotulo: 'Língua', valor: tipo === 'enem' ? (IDIOMAS.find((item) => item.valor === idioma)?.nome ?? '') : '' },
     { rotulo: 'Cargo', valor: cargoSelecionado },
     { rotulo: 'Vestibular', valor: vestibularSelecionado },
-    { rotulo: 'Comentário', valor: mostrarGabaritoAgora ? 'A cada resposta' : 'Só no final' },
+    { rotulo: 'Ano', valor: [...anos].sort().join(', ') },
+    { rotulo: 'Escolaridade', valor: escolaridadeSelecionada },
+    { rotulo: 'Gabarito', valor: mostrarGabaritoAgora ? 'A cada resposta' : 'Só no final' },
   ].filter((item) => item.valor);
 
   const handleSubmit = async () => {
@@ -100,6 +110,8 @@ function NovoSimulado({ tipo }: { tipo: TipoSimulado | null }) {
         materiaIds: materiaIds.map(Number),
         vestibulares,
         cargos,
+        anos: anos.map(Number),
+        escolaridades,
         mostrarGabaritoAgora,
       });
       router.push(`/estudar?sessao=${encodeURIComponent(sessao.sessao_id)}`);
@@ -201,6 +213,26 @@ function NovoSimulado({ tipo }: { tipo: TipoSimulado | null }) {
                     onChange={setMateriaIds}
                     disabled={carregandoOpcoes || Boolean(erroOpcoes)}
                   />
+                <MultiAutocomplete
+                    label="Ano da prova"
+                    placeholder="Ex.: 2025"
+                    emptyMessage="Não há questões desse ano."
+                    options={opcoes?.anos ?? []}
+                    selectedIds={anos}
+                    onChange={setAnos}
+                    disabled={carregandoOpcoes || Boolean(erroOpcoes)}
+                  />
+                {temEscolaridade && (
+                  <MultiAutocomplete
+                    label="Escolaridade do cargo"
+                    placeholder="Médio ou superior"
+                    emptyMessage="Nenhum nível encontrado."
+                    options={opcoes?.escolaridades ?? []}
+                    selectedIds={escolaridades}
+                    onChange={setEscolaridades}
+                    disabled={carregandoOpcoes || Boolean(erroOpcoes)}
+                  />
+                )}
                 {tipo === 'enem' && (
                   <fieldset>
                     <legend className="mb-2 text-sm font-medium text-text-base">Língua estrangeira</legend>
@@ -223,7 +255,7 @@ function NovoSimulado({ tipo }: { tipo: TipoSimulado | null }) {
               </div>
 
               <fieldset className="mt-4 border-t border-border pt-4">
-                <legend className="float-left mb-2 w-full font-bebas text-2xl tracking-wide text-text-base">Gabarito e comentário</legend>
+                <legend className="float-left mb-2 w-full font-bebas text-2xl tracking-wide text-text-base">Quando ver o gabarito</legend>
                 <div className="clear-both grid gap-3 sm:grid-cols-2">
                   <label className="group flex cursor-pointer items-center gap-3 rounded-xl border border-border bg-surface p-3 transition-all duration-300 hover:-translate-y-0.5 has-[:checked]:border-accent has-[:checked]:bg-accent/10 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent">
                     <input type="radio" name="gabaritoTiming" checked={mostrarGabaritoAgora} onChange={() => setMostrarGabaritoAgora(true)} className="sr-only" />

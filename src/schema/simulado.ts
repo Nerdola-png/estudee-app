@@ -12,6 +12,8 @@ export const NOME_DO_TIPO: Record<TipoSimulado, string> = {
 
 export const opcoesSimuladoSchema = z.object({
   total: z.number().int(),
+  anos: z.array(z.number().int()),
+  escolaridades: z.array(z.string()),
   bancas: z.array(z.object({ id: z.number(), nome: z.string() })),
   materias: z.array(z.object({ id: z.number(), nome: z.string() })),
   vestibulares: z.array(z.string()),

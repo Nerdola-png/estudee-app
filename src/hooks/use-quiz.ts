@@ -93,6 +93,8 @@ export function useOpcoesSimulado(tipo: TipoSimulado | null) {
         cargos: opcoesDeCargo(opcoes.corporacoes),
         vestibulares: opcoes.vestibulares.map((sigla) => ({ id: sigla, nome: `Vestibular ${sigla}` })),
         exames: opcoes.exames,
+        anos: opcoes.anos.map((ano) => ({ id: String(ano), nome: String(ano) })),
+        escolaridades: opcoes.escolaridades.map((nivel) => ({ id: nivel, nome: nivel.replace('nível', 'Nível') })),
       };
     },
     staleTime: 5 * 60 * 1000,
@@ -112,6 +114,8 @@ export function useIniciarSessao() {
       materiaIds: number[];
       vestibulares: string[];
       cargos: string[];
+      anos: number[];
+      escolaridades: string[];
       mostrarGabaritoAgora?: boolean;
     }) => {
       const { data, error } = await supabase.rpc('iniciar_sessao', {
@@ -123,6 +127,8 @@ export function useIniciarSessao() {
         p_materia_ids: input.materiaIds.length > 0 ? input.materiaIds : undefined,
         p_vestibulares: input.vestibulares.length > 0 ? input.vestibulares : undefined,
         p_cargos: input.cargos.length > 0 ? input.cargos : undefined,
+        p_anos: input.anos.length > 0 ? input.anos : undefined,
+        p_escolaridades: input.escolaridades.length > 0 ? input.escolaridades : undefined,
         p_mostrar_gabarito_agora: input.mostrarGabaritoAgora ?? true,
       });
 

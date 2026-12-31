@@ -4,6 +4,7 @@ import { cotaSemanalSchema } from '@/schema/cota';
 import { estatisticasSchema } from '@/schema/estatisticas';
 import { provasCompletasSchema, type ProvaCompleta } from '@/schema/prova-completa';
 import { PainelInicial } from './PainelInicial';
+import { nomeConcurso } from '@/schema/perfil';
 
 export default async function DashboardPage() {
   const supabase = await createClient();
@@ -61,7 +62,7 @@ export default async function DashboardPage() {
     <PainelInicial
       primeiroNome={profile.nome.split(' ')[0]}
       saudacao={saudacao()}
-      foco={profile.concurso_alvo}
+      foco={profile.concurso_alvo ? nomeConcurso(profile.concurso_alvo) : null}
       sessaoEmAndamento={sessaoEmAndamentoResult.data}
       cota={parsedCota.success ? parsedCota.data : null}
       estatisticas={parsedStats.data}

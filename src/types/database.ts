@@ -360,11 +360,17 @@ isOneToOne: false
 "finalizar_sessao":
 { Args: { "p_sessao_id": string }; Returns: Json
                            },
+"iniciar_revisao_erros":
+{ Args: { "p_total_questoes": number,"p_materia_ids"?: number[],"p_mostrar_gabarito_agora"?: boolean }; Returns: Json
+                           },
+"obter_caderno_erros":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
 "iniciar_prova_completa":
 { Args: { "p_prova_id": string,"p_idioma"?: string }; Returns: Json
                            },
 "iniciar_sessao":
-{ Args: { "p_banca_ids"?: (number)[],"p_cargos"?: (string)[],"p_categoria"?: string,"p_exames"?: (string)[],"p_idioma"?: string,"p_materia_ids"?: (number)[],"p_mostrar_gabarito_agora"?: boolean,"p_total_questoes": number,"p_vestibulares"?: (string)[] }; Returns: Json
+{ Args: { "p_anos"?: (number)[],"p_banca_ids"?: (number)[],"p_cargos"?: (string)[],"p_categoria"?: string,"p_escolaridades"?: (string)[],"p_exames"?: (string)[],"p_idioma"?: string,"p_materia_ids"?: (number)[],"p_mostrar_gabarito_agora"?: boolean,"p_total_questoes": number,"p_vestibulares"?: (string)[] }; Returns: Json
                            },
 "excluir_minha_conta":
 { Args: Record<PropertyKey, never>; Returns: undefined

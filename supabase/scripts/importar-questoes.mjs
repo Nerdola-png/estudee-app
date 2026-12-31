@@ -197,9 +197,6 @@ async function main() {
     if (question.ativo && !["definitivo", "anulada"].includes(question.status_gabarito)) {
       throw new Error(`Linha ${line}: questões ativas precisam de gabarito definitivo ou status anulada.`);
     }
-    if (question.ativo && !question.justificativa) {
-      throw new Error(`Linha ${line}: questões ativas precisam de comentário original em "justificativa".`);
-    }
     if (question.status_gabarito === "anulada") {
       question.gabarito = null;
     } else if (!question.gabarito || !question.alternativas.some(({ key }) => key === question.gabarito)) {

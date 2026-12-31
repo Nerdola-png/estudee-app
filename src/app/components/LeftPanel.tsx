@@ -24,7 +24,7 @@ export function LeftPanel() {
         <ul className="flex flex-col gap-3">
           {[
             { icon: "🎯", text: "Filtros por banca, matéria e vestibular" },
-            { icon: "✍️", text: "Correção e comentários nas questões" },
+            { icon: "✍️", text: "Correção na hora ou ao final do simulado" },
             { icon: "📊", text: "Desempenho por matéria" },
             { icon: "⏱️", text: "Retome o simulado de onde parou" },
           ].map(({ icon, text }) => (

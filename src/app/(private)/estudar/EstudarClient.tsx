@@ -223,7 +223,7 @@ export default function EstudarClient({ sessaoId }: { sessaoId: string }) {
         <header className="mb-6 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
           <div>
             <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.2em] text-accent">
-              {sessao.modo === 'prova_completa' ? 'Prova completa' : 'Simulado'} · {questao.materia}
+              {sessao.modo === 'prova_completa' ? 'Prova completa' : sessao.modo === 'revisao_erros' ? 'Revisão de erros' : 'Simulado'} · {questao.materia}
             </p>
             <h1 className="font-bebas text-4xl tracking-[0.08em] text-text-base md:text-5xl">
               Questão {indiceAtual + 1} de {totalQuestoes}
@@ -300,7 +300,7 @@ export default function EstudarClient({ sessaoId }: { sessaoId: string }) {
 
           {respostaAtual && mostrarGabaritoAgora && (
             <div className="mt-6 rounded-lg border border-border bg-bg/50 p-4">
-              <div className="mb-2 flex items-center gap-2">
+              <div className="flex items-center gap-2">
                 <span className={`rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.18em] ${
                   respostaAtual.acertou ? 'bg-green/15 text-green' : 'bg-red-500/15 text-red-400'
                 }`}>
@@ -310,14 +310,16 @@ export default function EstudarClient({ sessaoId }: { sessaoId: string }) {
                       ? 'Acertou'
                       : `Errou · correta ${respostaAtual.gabarito}`}
                 </span>
-                <span className="text-xs uppercase tracking-[0.18em] text-muted">Comentário</span>
+                {respostaAtual.justificativa && <span className="text-xs uppercase tracking-[0.18em] text-muted">Comentário</span>}
               </div>
-              <p className="text-sm leading-7 text-text-base"><TextoFormatado texto={respostaAtual.justificativa ?? 'Sem comentário disponível.'} /></p>
+              {respostaAtual.justificativa && (
+                <p className="mt-2 text-sm leading-7 text-text-base"><TextoFormatado texto={respostaAtual.justificativa} /></p>
+              )}
             </div>
           )}
           {respostaAtual && !mostrarGabaritoAgora && (
             <div className="mt-6 rounded-lg border border-border bg-bg/50 p-4">
-              <span className="text-sm text-muted">Resposta registrada. Gabarito e comentário serão exibidos na revisão.</span>
+              <span className="text-sm text-muted">Resposta registrada. O gabarito será exibido na revisão.</span>
             </div>
           )}
 
@@ -362,20 +364,23 @@ export default function EstudarClient({ sessaoId }: { sessaoId: string }) {
           </div>
         </section>
 
-        <section className="mt-6 grid gap-4 md:grid-cols-3">
-          <div className="rounded-xl border border-border bg-surface p-4">
-            <p className="text-[11px] uppercase tracking-[0.18em] text-muted">Acertos</p>
-            <p className="mt-2 text-2xl font-bold text-text-base">{acertos}</p>
-          </div>
-          <div className="rounded-xl border border-border bg-surface p-4">
-            <p className="text-[11px] uppercase tracking-[0.18em] text-muted">Percentual</p>
-            <p className="mt-2 text-2xl font-bold text-accent">{Math.round((acertos / totalQuestoes) * 100)}%</p>
-          </div>
-          <div className="rounded-xl border border-border bg-surface p-4">
-            <p className="text-[11px] uppercase tracking-[0.18em] text-muted">Status</p>
-            <p className="mt-2 text-lg font-semibold text-text-base">{respostaAtual ? 'Resposta confirmada' : 'Aguardando resposta'}</p>
-          </div>
-        </section>
+        {/* com gabarito só no final, o placar parcial entregaria se a resposta foi certa */}
+        {mostrarGabaritoAgora && (
+          <section className="mt-6 grid gap-4 md:grid-cols-3">
+            <div className="rounded-xl border border-border bg-surface p-4">
+              <p className="text-[11px] uppercase tracking-[0.18em] text-muted">Acertos</p>
+              <p className="mt-2 text-2xl font-bold text-text-base">{acertos}</p>
+            </div>
+            <div className="rounded-xl border border-border bg-surface p-4">
+              <p className="text-[11px] uppercase tracking-[0.18em] text-muted">Percentual</p>
+              <p className="mt-2 text-2xl font-bold text-accent">{Math.round((acertos / totalQuestoes) * 100)}%</p>
+            </div>
+            <div className="rounded-xl border border-border bg-surface p-4">
+              <p className="text-[11px] uppercase tracking-[0.18em] text-muted">Status</p>
+              <p className="mt-2 text-lg font-semibold text-text-base">{respostaAtual ? 'Resposta confirmada' : 'Aguardando resposta'}</p>
+            </div>
+          </section>
+        )}
 
         <RodapeLegal />
 

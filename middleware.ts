@@ -9,6 +9,7 @@ const PROTECTED_ROUTES = [
   '/resultado',
   '/perfil',
   '/estatisticas',
+  '/caderno-de-erros',
   '/checkout',
   '/revisao',
   '/criadores',

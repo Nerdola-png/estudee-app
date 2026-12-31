@@ -22,7 +22,7 @@ const bebasNeue = Bebas_Neue({
 
 export const metadata: Metadata = {
   title: "Estudee — Questões para Concursos",
-  description: "Questões comentadas de provas anteriores para concursos públicos.",
+  description: "Questões de provas anteriores para concursos públicos, exames e vestibulares.",
 };
 
 export default function RootLayout({

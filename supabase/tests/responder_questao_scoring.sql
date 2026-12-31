@@ -323,8 +323,13 @@ BEGIN
         RAISE EXCEPTION 'com a preferencia desligada o comentario nao deveria ser devolvido: %', v_resultado;
     END IF;
 
-    IF (v_resultado ->> 'acertou')::boolean IS DISTINCT FROM true THEN
-        RAISE EXCEPTION 'o usuario ainda deve saber se acertou: %', v_resultado;
+    IF (v_resultado ->> 'acertou')::boolean IS DISTINCT FROM false THEN
+        RAISE EXCEPTION 'o acerto nao pode sair antes do fim da sessao: %', v_resultado;
+    END IF;
+
+    IF (public.carregar_sessao(v_sessao_2_id) ->> 'acertos')::integer <> 0
+        OR (public.carregar_sessao(v_sessao_2_id) -> 'questoes' -> 0 -> 'resultado' ->> 'acertou')::boolean THEN
+        RAISE EXCEPTION 'carregar_sessao nao pode revelar acertos antes do fim';
     END IF;
 
     v_resultado_retry := public.responder_questao(v_sessao_2_id, v_questao_id, 'B', 30);

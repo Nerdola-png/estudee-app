@@ -36,29 +36,32 @@ export type PerfilData = z.infer<typeof perfilSchema>;
 export type OtpCodeData = z.infer<typeof otpCodeSchema>;
 export type SmsCodeData = z.infer<typeof smsCodeSchema>;
 
-// Lista de concursos comuns para sugestões
-export const CONCURSOS_COMUNS = [
-  'Concursos Federais',
-  'Concursos Estaduais',
-  'Concursos Municipais',
-  'Vestibulares',
-  'OAB',
-  'Enem',
-  'Fuvest',
-  'Unicamp',
-  'ITA',
-  'IME',
-  'Banco do Brasil',
-  'Caixa Econômica',
-  'BNDES',
-  'IBAMA',
-  'ICMBio',
-  'PF',
-  'PRF',
-  'Receita Federal',
-  'Fiscal Tributário',
-  'Magistério',
-  'Saúde',
-  'TI',
-  'Outro',
+// Concurso/prova alvo: a mesma lista no cadastro e no perfil. O banco guarda o `id`.
+export const CONCURSOS = [
+  { id: 'federal', nome: 'Concursos Federais' },
+  { id: 'estadual', nome: 'Concursos Estaduais' },
+  { id: 'municipal', nome: 'Concursos Municipais' },
+  { id: 'vestibular', nome: 'Vestibulares' },
+  { id: 'oab', nome: 'OAB' },
+  { id: 'enem', nome: 'Enem' },
+  { id: 'fuvest', nome: 'Fuvest' },
+  { id: 'unicamp', nome: 'Unicamp' },
+  { id: 'ita', nome: 'ITA' },
+  { id: 'ime', nome: 'IME' },
+  { id: 'bb', nome: 'Banco do Brasil' },
+  { id: 'caixa', nome: 'Caixa Econômica' },
+  { id: 'bndes', nome: 'BNDES' },
+  { id: 'ibama', nome: 'IBAMA' },
+  { id: 'icmbio', nome: 'ICMBio' },
+  { id: 'pf', nome: 'Polícia Federal' },
+  { id: 'prf', nome: 'Polícia Rodoviária Federal' },
+  { id: 'receita', nome: 'Receita Federal' },
+  { id: 'fiscal', nome: 'Fiscal Tributário' },
+  { id: 'magisterio', nome: 'Magistério' },
+  { id: 'saude', nome: 'Área da Saúde' },
+  { id: 'ti', nome: 'Tecnologia da Informação' },
+  { id: 'outro', nome: 'Outro' },
 ];
+
+/** Nome para exibir; valores gravados antes da lista única aparecem como estão. */
+export const nomeConcurso = (id: string) => CONCURSOS.find((c) => c.id === id)?.nome ?? id;
